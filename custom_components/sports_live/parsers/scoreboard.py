@@ -27,7 +27,8 @@ def process_scoreboard(data: dict, hass, *, team_name: str | None = None,
                        sport: str | None = None) -> dict:
     """Parse ESPN scoreboard payload into normalised match dicts.
 
-    ``sport="nfl"`` adds the NFL's own fields (see ``_nfl_fields``); others are unaffected.
+    ``sport="nfl"`` adds the NFL's own fields (see ``_nfl_fields``), ``sport="rugby"`` adds
+    ``key_events`` for the timeline (ESPN has no summary for rugby).
 
     Returns:
         {
@@ -39,8 +40,10 @@ def process_scoreboard(data: dict, hass, *, team_name: str | None = None,
         }
     """
     try:
-        matches_data = data.get("events", [])
+        matches_data = data.get("events") or []
         league_info = _parse_league_info(data, hass)
+        leagues = data.get("leagues") or []
+        only_league = leagues[0].get("name") if len(leagues) == 1 else None
         team_logo: str | None = None
 
         start_dt = _to_utc_dt(start_date) if start_date else None
@@ -57,13 +60,19 @@ def process_scoreboard(data: dict, hass, *, team_name: str | None = None,
             if end_dt and match_dt and match_dt > end_dt:
                 continue
 
-            if sport == "nfl":
-                raw = _nfl_event(raw)
+            raw = _scoreboard_shape(raw)
             parsed = _parse_event(raw, hass)
             if parsed is None:
                 continue
+            if parsed["league_name"] == "N/A" and only_league:
+                parsed["league_name"] = only_league
+            open_day = _open_kick_off_day(raw)
+            if open_day:
+                parsed["date"] = open_day
             if sport == "nfl":
                 parsed.update(_nfl_fields(raw))
+            elif sport == "rugby":
+                parsed["key_events"] = _rugby_key_events(raw)
 
             # ESPN leaves ghost duplicates ("scheduled" long after kick-off, usually next to
             # the real finished fixture under a variant team name). Never show them.
@@ -165,12 +174,12 @@ def is_within_last_48_hours(date_str: str | None) -> bool:
 def _parse_event(raw: dict, hass) -> dict | None:
     """Convert a single ESPN event object into a normalised match dict."""
     try:
-        comps = raw.get("competitions", [])
+        comps = raw.get("competitions") or []
         if not comps:
             return None
         comp = comps[0]
 
-        competitors = comp.get("competitors", [])
+        competitors = comp.get("competitors") or []
         if len(competitors) < 2:
             return None
 
@@ -179,22 +188,30 @@ def _parse_event(raw: dict, hass) -> dict | None:
         home = next((c for c in competitors if c.get("homeAway") == "home"), competitors[0])
         away = next((c for c in competitors if c.get("homeAway") == "away"), competitors[1])
 
-        home_team_data = home.get("team", {})
-        away_team_data = away.get("team", {})
+        home_team_data = home.get("team") or {}
+        away_team_data = away.get("team") or {}
 
         def _logo(c: dict) -> str:
-            t = c.get("team", {})
+            t = c.get("team") or {}
             logo = t.get("logo")
             if not logo:
-                logos = t.get("logos", [{}])
+                logos = t.get("logos") or []
                 logo = logos[0].get("href", "") if logos else ""
             return logo or ""
 
-        status_type = raw.get("status", {}).get("type", {})
+        # ESPN gives some French rugby clubs a flag by their short name (Perpignan "USA",
+        # Vannes "VAN"). A flag against a club badge is wrong: leave it out, the card draws a shield.
+        logos = {"home": _logo(home), "away": _logo(away)}
+        flags = [side for side, url in logos.items() if "/teamlogos/countries/" in url]
+        if len(flags) == 1 and logos["away" if flags[0] == "home" else "home"]:
+            logos[flags[0]] = ""
+
+        status = raw.get("status") or {}
+        status_type = status.get("type") or {}
         venue_obj = comp.get("venue", {}) or {}
         venue_address = venue_obj.get("address", {}) or {}
 
-        season_data = raw.get("season", {})
+        season_data = raw.get("season") or {}
         season_info = season_data.get("slug") or season_data.get("displayName") or ""
 
         league_name = (comp.get("league", {}) or {}).get("displayName", "N/A")
@@ -209,7 +226,7 @@ def _parse_event(raw: dict, hass) -> dict | None:
         # ESPN's displayClock for rugby is always stuck at "1'" regardless of
         # actual match time. Derive a better value from the latest event clock
         # in the details array, which does contain accurate per-event times.
-        espn_clock = raw.get("status", {}).get("displayClock", "N/A")
+        espn_clock = status.get("displayClock", "N/A")
         derived = _derive_clock_from_details(details_raw)
         if derived and (espn_clock in ("1'", "0:00", "N/A") or
                         _clock_minutes(derived) > _clock_minutes(espn_clock)):
@@ -268,7 +285,7 @@ def _parse_event(raw: dict, hass) -> dict | None:
             "home_abbrev": home_team_data.get("abbreviation", ""),
             "home_color": home_team_data.get("color", ""),
             "home_alt_color": home_team_data.get("alternateColor", ""),
-            "home_logo": _logo(home),
+            "home_logo": logos["home"],
             "home_form": home.get("form", ""),
             "home_score": home.get("score", "N/A"),
             "home_statistics": _get_statistics(home),
@@ -280,7 +297,7 @@ def _parse_event(raw: dict, hass) -> dict | None:
             "away_abbrev": away_team_data.get("abbreviation", ""),
             "away_color": away_team_data.get("color", ""),
             "away_alt_color": away_team_data.get("alternateColor", ""),
-            "away_logo": _logo(away),
+            "away_logo": logos["away"],
             "away_form": away.get("form", ""),
             "away_score": away.get("score", "N/A"),
             "away_statistics": _get_statistics(away),
@@ -292,7 +309,7 @@ def _parse_event(raw: dict, hass) -> dict | None:
             "status": status_type.get("description", "N/A"),
             "status_detail": status_type.get("detail", "N/A"),
             "clock": clock,
-            "period": raw.get("status", {}).get("period", "N/A"),
+            "period": status.get("period", "N/A"),
             "venue": venue_obj.get("fullName", "N/A"),
             "venue_city": venue_address.get("city", "N/A"),
             "venue_country": venue_address.get("country", "N/A"),
@@ -323,8 +340,47 @@ def _parse_event(raw: dict, hass) -> dict | None:
         return None
 
 
-def _nfl_event(raw: dict) -> dict:
-    """An NFL event in the scoreboard's shape.
+def _open_kick_off_day(raw: dict) -> str | None:
+    """The day of a game without a start time yet: ESPN then fills in midnight in New York."""
+    comp = (raw.get("competitions") or [{}])[0]
+    start = _parse_iso_utc(raw.get("date", ""))
+    if start and comp.get("timeValid", raw.get("timeValid")) is False:
+        return start.astimezone(ZoneInfo("America/New_York")).strftime("%d/%m/%Y")
+    return None
+
+
+_RUGBY_SCORES = ("try", "conversion", "penalty goal", "drop goal")
+
+
+def _rugby_key_events(raw: dict) -> list[dict]:
+    """Tries, kicks and cards in the shape of the summary's ``key_events`` (without substitutions)."""
+    comp = (raw.get("competitions") or [{}])[0]
+    names = {str((c.get("team") or {}).get("id")): (c.get("team") or {}).get("displayName", "")
+             for c in comp.get("competitors") or []}
+    out = []
+    for d in comp.get("details") or []:
+        text = (d.get("type") or {}).get("text") or ""
+        if not text or _is_substitution(text):
+            continue
+        out.append({
+            "type": text.lower(),
+            "type_text": text,
+            "short_text": "",
+            "clock": (d.get("clock") or {}).get("displayValue", ""),
+            "team": names.get(str((d.get("team") or {}).get("id")), ""),
+            "athletes": [a.get("displayName", "") for a in d.get("athletesInvolved") or []],
+            "scoring_play": any(word in text.lower() for word in _RUGBY_SCORES)
+                            and "miss" not in text.lower(),
+        })
+    return out
+
+
+def _is_substitution(text: str) -> bool:
+    return "substitut" in text.lower()
+
+
+def _scoreboard_shape(raw: dict) -> dict:
+    """An event in the scoreboard's shape.
 
     ESPN's team schedule puts the status inside the competition and the score in an object;
     read as it is, every game had state "N/A" and was dropped from the Full Schedule sensor.
@@ -342,10 +398,7 @@ def _nfl_event(raw: dict) -> dict:
 
 
 def _nfl_fields(raw: dict) -> dict:
-    """Week number, part of the season (1 pre, 2 regular, 3 playoffs) and playoff round.
-
-    A game without a kick-off time yet gets a date only: ESPN fills in midnight in New York.
-    """
+    """Week number, part of the season (1 pre, 2 regular, 3 playoffs) and playoff round."""
     comp = (raw.get("competitions") or [{}])[0]
     out = {
         "week": (raw.get("week") or {}).get("number"),
@@ -355,11 +408,7 @@ def _nfl_fields(raw: dict) -> dict:
     notes = comp.get("notes") or []
     if out["season_type"] == 3 and notes:
         out["round"] = notes[0].get("headline") or notes[0].get("text") or ""
-    out = {k: v for k, v in out.items() if v}
-    kickoff = _parse_iso_utc(raw.get("date", ""))
-    if kickoff and comp.get("timeValid", raw.get("timeValid")) is False:
-        out["date"] = kickoff.astimezone(ZoneInfo("America/New_York")).strftime("%d/%m/%Y")
-    return out
+    return {k: v for k, v in out.items() if v}
 
 
 def _select_next_match(matches: list[dict], recent_match_hours: int) -> dict | None:
@@ -381,12 +430,13 @@ def _select_next_match(matches: list[dict], recent_match_hours: int) -> dict | N
 
 def _parse_league_info(data: dict, hass) -> list[dict]:
     out = []
-    for league in data.get("leagues", []):
-        logos = league.get("logos", [])
+    for league in data.get("leagues") or []:
+        logos = league.get("logos") or []
+        season = league.get("season") or {}
         out.append({
             "abbreviation": league.get("abbreviation", ""),
-            "startDate": _fmt_date(hass, league.get("season", {}).get("startDate"), time=False),
-            "endDate": _fmt_date(hass, league.get("season", {}).get("endDate"), time=False),
+            "startDate": _fmt_date(hass, season.get("startDate"), time=False),
+            "endDate": _fmt_date(hass, season.get("endDate"), time=False),
             "logo_href": logos[0].get("href", "") if logos else "",
         })
     return out
@@ -419,12 +469,14 @@ def _fmt_date(hass, date_str: str | None, *, time: bool = True) -> str:
 
 def _get_statistics(competitor: dict) -> dict:
     return {s.get("name", "Unknown"): s.get("displayValue", "N/A")
-            for s in competitor.get("statistics", [])}
+            for s in competitor.get("statistics") or []}
 
 
 def _get_record(competitor: dict) -> str:
     records = competitor.get("records", []) or []
-    return records[0].get("summary", "") if records else ""
+    summary = (records[0].get("summary") or "") if records else ""
+    # Rugby has the last results here ("WLWLL"). That is the form, not a record.
+    return "" if re.fullmatch(r"[WLDT]+", summary) else summary
 
 
 def _get_top_scorer(competitor: dict) -> dict | None:
@@ -469,9 +521,11 @@ def _safe_float_key(obj: dict | None, key: str) -> float | None:
 def _get_details(details: list) -> list[str]:
     events = []
     for d in details:
-        evt = d.get("type", {}).get("text", "Unknown")
-        clock = d.get("clock", {}).get("displayValue", "N/A")
-        athletes = [a.get("displayName", "") for a in d.get("athletesInvolved", [])]
+        evt = (d.get("type") or {}).get("text", "Unknown")
+        if _is_substitution(evt or ""):
+            continue  # rugby: 30 to 40 of them in one game
+        clock = (d.get("clock") or {}).get("displayValue", "N/A")
+        athletes = [a.get("displayName", "") for a in d.get("athletesInvolved") or []]
         events.append(f"{evt} - {clock}: {', '.join(athletes) or 'N/A'}")
     return events
 
@@ -514,8 +568,8 @@ def _clock_minutes(clock_str: str) -> int:
     import re
     if not clock_str or clock_str == "N/A":
         return -1
-    # N' rugby format
-    m = re.match(r"^(\d+)'?$", str(clock_str).strip())
+    # N' rugby format, and added time: 90'+4'
+    m = re.match(r"^(\d+)'?(?:\+\d+'?)?$", str(clock_str).strip())
     if m:
         return int(m.group(1))
     # MM:SS soccer format
@@ -535,7 +589,7 @@ def _derive_clock_from_details(details: list) -> str | None:
     import re
     max_min: int | None = None
     for d in details:
-        val = str(d.get("clock", {}).get("displayValue", "")).strip()
+        val = str((d.get("clock") or {}).get("displayValue", "")).strip()
         m = re.match(r"^(\d+)'?$", val)
         if m:
             mins = int(m.group(1))

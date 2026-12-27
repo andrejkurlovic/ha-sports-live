@@ -188,6 +188,39 @@ def _games_behind(leader: dict, stats: dict) -> str:
     return f"{gap:g}" if gap > 0 else "-"
 
 
+def _zone_index(entry: dict, zones: list[dict]) -> int | None:
+    """Place of this team's ``note`` ("Relegation", "Champions League") in ``zones``.
+
+    A new note is added to ``zones``. No description or no usable colour: no zone. ESPN sends
+    the colour as "#81D6AC", sometimes as "##B5E7CE".
+    """
+    note = entry.get("note") or {}
+    text = str(note.get("description") or "").strip()
+    color = re.fullmatch(r"#*([0-9a-fA-F]{6})", str(note.get("color") or "").strip())
+    if not text or not color:
+        return None
+    zone = {"color": f"#{color.group(1).upper()}", "text": text}
+    if zone not in zones:
+        zones.append(zone)
+    return zones.index(zone)
+
+
+def _table_season(data: dict, seasons: list[dict]) -> tuple[int | None, dict | None]:
+    """(year, season) these tables belong to, as the tables say themselves.
+
+    The calendar year is no guide: ESPN calls the rugby, NBA and NHL season 2026-27 "2027".
+    """
+    for node, _entries, _links in _iter_groups(data):
+        table = node.get("standings") or {}
+        try:
+            year = int(table.get("season"))
+        except (TypeError, ValueError):
+            continue
+        season = next((s for s in seasons if s.get("year") == year), None)
+        return year, season or {"year": year, "displayName": table.get("seasonDisplayName") or str(year)}
+    return None, None
+
+
 def process_standings(data: dict) -> dict:
     """Parse ESPN standings payload.
 
@@ -198,11 +231,16 @@ def process_standings(data: dict) -> dict:
             "season_end": str | None,
             "standings_groups": [
                 {"name": str, "standings": [...], "full_table_link": str}
-            ]
+            ],
+            "zones": [{"color": "#81D6AC", "text": "Champions League"}],  # only when ESPN has them;
+                                                 # a row's "zone" is its index in this list
+            "stale_season": str,                 # only when ESPN's newest table is years old;
+                                                 # there are no groups then
         }
     """
     try:
         standings_list = []
+        zones: list[dict] = []
 
         uid = str(data.get("uid") or "")
         nfl = bool(_FOOTBALL_UID.match(uid))
@@ -223,7 +261,7 @@ def process_standings(data: dict) -> dict:
                     rank = index
                 else:
                     rank = int(float(stats.get("rank", index))) if "rank" in stats else (
-                        entry.get("note", {}).get("rank", index)
+                        (entry.get("note") or {}).get("rank", index)
                     )
 
                 row = {
@@ -253,9 +291,14 @@ def process_standings(data: dict) -> dict:
                     "ot_losses": _stat(stats, "otLosses", "OTLosses", "overtimeLosses"),
                     "overall_record": _stat(stats, "overall", default=""),
                 }
+                # Leave out what this sport does not have: 48 World Cup rows are big enough.
+                row = {k: v for k, v in row.items() if v not in ("N/A", "")}
+                zone = _zone_index(entry, zones)
+                if zone is not None:
+                    row["zone"] = zone
+                if re.fullmatch(r"[WLDT]+", row.get("overall_record", "")):
+                    row["form"] = row.pop("overall_record")  # rugby: the last five results, "WLWLL"
                 if us_table:
-                    # 32 teams: leave out what this league does not have (16 KB recorder cap).
-                    row = {k: v for k, v in row.items() if v not in ("N/A", "")}
                     if not _seed(stats):
                         row.pop("playoff_seed", None)  # "0" = ESPN has not placed the teams yet
                     if nfl and row.get("streak") == "-" and _num(stats, "ties"):
@@ -277,7 +320,9 @@ def process_standings(data: dict) -> dict:
         standings_list = _split_merged_pools(standings_list, _empty_group_names(data))
 
         # Determine current season dynamically — no hardcoded year
-        seasons_data = data.get("seasons", [])
+        seasons_data = data.get("seasons")
+        if not isinstance(seasons_data, list):
+            seasons_data = []  # ESPN sends {} for a season without any table
         current_year = datetime.now().year
         if nfl:
             # The 2026 season is played until February 2027: use the year ESPN says these tables are.
@@ -288,12 +333,27 @@ def process_standings(data: dict) -> dict:
             or (seasons_data[0] if seasons_data else None)
         )
 
-        return {
-            "season": clean_season_label(current_season.get("displayName", "N/A")) if current_season else "N/A",
+        stale = False
+        if not nfl:
+            table_year, table_season = _table_season(data, seasons_data)
+            current_season = table_season or current_season
+            espn_year = (data.get("season") or {}).get("year")
+            # One year behind is normal between two seasons; Top 14 is four years behind.
+            stale = bool(table_year and espn_year and int(espn_year) - table_year >= 2)
+
+        season = clean_season_label(current_season.get("displayName", "N/A")) if current_season else "N/A"
+        if stale:
+            return {"season": "N/A", "season_start": None, "season_end": None,
+                    "standings_groups": [], "stale_season": season}
+        out = {
+            "season": season,
             "season_start": _parse_date(current_season.get("startDate")) if current_season else None,
             "season_end": _parse_date(current_season.get("endDate")) if current_season else None,
             "standings_groups": standings_list,
         }
+        if zones:
+            out["zones"] = zones
+        return out
 
     except Exception:
         _LOGGER.exception("Error in process_standings")

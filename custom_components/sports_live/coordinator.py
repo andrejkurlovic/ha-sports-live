@@ -35,8 +35,9 @@ _WARNED_URLS: set[str] = set()
 
 # NFL player leaders and MVP race: asked for four times a day, shared by all coordinators.
 _PLAYERS_EVERY = timedelta(hours=6)
+_PLAYERS_RETRY = timedelta(minutes=10)   # after a failed try, at most three times in a row
 _MVP_KEEP = timedelta(hours=24)   # how long the last known race stays when ESPN does not answer
-_PLAYERS: dict = {"tried_at": None, "mvp_at": None, "data": {}, "athletes": {}}
+_PLAYERS: dict = {"tried_at": None, "failed": 0, "mvp_at": None, "data": {}, "athletes": {}}
 _LEADERS_URL = "https://site.api.espn.com/apis/site/v3/sports/football/nfl/leaders?limit=5"
 _NFL_SEASON_URL = "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons"
 
@@ -305,6 +306,11 @@ class SportsLiveCoordinator(DataUpdateCoordinator):
                 # ESPN sometimes reports an inverted calendar (Top 14: start after end);
                 # ignore it and use the rolling fallback window below.
                 if e_dt > s_dt:
+                    # ... or a start that is too late (Top 14: 2 January, with seven games on
+                    # 27 December). Its own games prove it wrong: then take a year before the end.
+                    days = [str(ev.get("date") or "")[:10] for ev in data.get("events") or []]
+                    if any(day and day < start[:10] for day in days):
+                        s_dt = min(s_dt, e_dt - timedelta(days=365))
                     self._season_start, self._season_end = s_dt, e_dt
         except Exception as e:
             _LOGGER.debug("Could not resolve season dates: %s", e)
@@ -340,6 +346,7 @@ class SportsLiveCoordinator(DataUpdateCoordinator):
 
     async def _update_players(self, standings: dict) -> None:
         shown = _PLAYERS["data"]
+        complete = False
         try:
             raw = await self._fetch(_LEADERS_URL)
             if raw:
@@ -355,11 +362,15 @@ class SportsLiveCoordinator(DataUpdateCoordinator):
                 _PLAYERS["mvp_at"] = datetime.now()
             elif race is not None or datetime.now() - (_PLAYERS["mvp_at"] or datetime.min) > _MVP_KEEP:
                 shown.pop("mvp_race", None)
+            complete = bool(raw) and race is not None
         except asyncio.CancelledError:
             _PLAYERS["tried_at"] = None  # stopped by a reload: ask again after it
             raise
         except Exception as exc:  # extra information only: never more than a line in the log
             _LOGGER.warning("Could not update the NFL leaders and MVP race: %s", exc)
+        _PLAYERS["failed"] = 0 if complete else _PLAYERS["failed"] + 1
+        if 1 <= _PLAYERS["failed"] <= 3:
+            _PLAYERS["tried_at"] = datetime.now() - _PLAYERS_EVERY + _PLAYERS_RETRY
 
     async def _fetch_mvp_race(self, standings: dict) -> list | None:
         """The race; [] when ESPN has no such list; None when it could not be asked in full."""

@@ -1118,6 +1118,20 @@ class TestNFLPlayersAreFetchedGently:
         self.answers = {"leaders": RuntimeError("no")}
         assert self._update(6) == before
 
+    def test_after_a_failure_again_in_ten_minutes_but_only_three_times(self):
+        good = self.answers
+        self.answers = {"leaders": RuntimeError("no")}
+        counts = []
+        for _ in range(6):
+            self._update(0.2)
+            counts.append(len(self.calls))
+        assert counts == [1, 2, 3, 4, 4, 4]
+        self.answers = good
+        assert "mvp_race" in self._update(6)
+        asked = len(self.calls)
+        self._update(0.2)
+        assert len(self.calls) == asked  # it worked: six hours of rest again
+
     def test_race_goes_when_the_list_is_gone_and_after_a_day_of_silence(self):
         self._update()
         self.answers["futures"] = {}
@@ -1166,6 +1180,222 @@ class TestNFLPlayersAreFetchedGently:
         bracket = process_bracket({"events": events})
         assert bracket["ties_count"] == 13
         assert self._size(rounds=bracket["rounds"]) < 15500
+
+
+class TestOtherSportsTables:
+    """Each of these was wrong on the cards. Real answers of 26/27 Dec 2026, cut down."""
+
+    def _table(self, sport, name):
+        from custom_components.sports_live.parsers.standings import process_standings
+        return process_standings(_load(sport, name))
+
+    @staticmethod
+    def _zone_by_place(result, group=0):
+        texts = [z["text"] for z in result["zones"]]
+        return {r["rank"]: texts[r["zone"]] if "zone" in r else None
+                for r in result["standings_groups"][group]["standings"]}
+
+    def test_premier_league_zones_are_espns(self):
+        result = self._table("soccer", "standings_epl_2026")
+        assert result["zones"] == [
+            {"color": "#81D6AC", "text": "Champions League"},
+            {"color": "#B5E7CE", "text": "Europa League"},  # ESPN writes "##B5E7CE"
+            {"color": "#FF7F84", "text": "Relegation"}]
+        places = self._zone_by_place(result)
+        assert [places[n] for n in range(1, 21)] == (
+            ["Champions League"] * 4 + ["Europa League"] + [None] * 12 + ["Relegation"] * 3)
+
+    def test_champions_league_in_four_parts(self):
+        places = self._zone_by_place(self._table("soccer", "standings_ucl_2026"))
+        assert [places[n] for n in range(1, 37)] == (
+            ["Qualifies for round of 16"] * 8 + ["Knockout phase playoffs - seeded"] * 8
+            + ["Knockout phase playoffs - unseeded"] * 8 + ["Eliminated"] * 12)
+
+    def test_world_cup_groups(self):
+        result = self._table("soccer", "standings_worldcup_2026")
+        assert len(result["standings_groups"]) == 12
+        for group in range(12):
+            places = self._zone_by_place(result, group)
+            assert places[1] == places[2] == "Advance to Round of 32"
+            assert places[4] == "Eliminated"
+        assert result["season"] == "2026"
+
+    def test_a_note_without_words_or_colour_is_no_zone(self):
+        from custom_components.sports_live.parsers.standings import process_standings
+        data = _load("soccer", "standings_epl_2026")
+        for entry in data["children"][0]["standings"]["entries"]:
+            entry["note"] = {"color": "red", "description": "x", "rank": 1} if entry.get("note") else None
+        assert "zones" not in process_standings(data)
+
+    @pytest.mark.parametrize("sport, name", [
+        ("rugby", "standings_premiership_2026"), ("nba", "standings_2026"), ("nhl", "standings_2026"),
+        ("soccer", "standings_epl_2026"), ("soccer", "standings_ucl_2026")])
+    def test_season_name_comes_from_the_table(self, sport, name):
+        # ESPN calls this season 2027 in rugby, NBA and NHL: the cards said "2025-26".
+        assert self._table(sport, name)["season"] == "2026-27"
+
+    def test_rugby_form_is_not_a_record_and_there_are_no_zones(self):
+        result = self._table("rugby", "standings_premiership_2026")
+        first = result["standings_groups"][0]["standings"][0]
+        assert (first["team_name"], first["form"], first["bonus_points"]) == ("Bristol Rugby", "WLWLL", "6")
+        assert "overall_record" not in first and "zones" not in result
+
+    @pytest.mark.parametrize("sport, name", [
+        ("rugby", "standings_premiership_2026"), ("nba", "standings_2026"), ("soccer", "standings_ucl_2026")])
+    def test_rows_leave_out_what_the_sport_does_not_have(self, sport, name):
+        assert "N/A" not in json.dumps(self._table(sport, name)["standings_groups"])
+
+    def test_top_14_of_2022_is_not_this_season(self):
+        result = self._table("rugby", "standings_top14_2026")
+        assert result["standings_groups"] == [] and result["season"] == "N/A"
+        assert result["stale_season"] == "2022-23"
+
+    def test_nations_championship_answer_without_a_table(self):
+        from custom_components.sports_live.parsers.standings import process_standings
+        result = process_standings({"children": [], "seasons": {}})  # the whole real answer
+        assert result["standings_groups"] == [] and result["season"] == "N/A"
+
+
+class TestOtherSportsGames:
+    """Each of these was wrong on the cards. Real answers of 26/27 Dec 2026, cut down."""
+
+    def _games(self, data, sport, zone="Europe/Amsterdam"):
+        from custom_components.sports_live.parsers.scoreboard import process_scoreboard
+        hass = _mock_hass()
+        hass.config.time_zone = zone
+        return process_scoreboard(data, hass, sport=sport)["matches"]
+
+    def test_added_time_is_kept(self):
+        game = self._games(_load("soccer", "scoreboard_epl_2026"), "soccer")[0]
+        assert game["clock"] == "90'+4'"  # was replaced by the minute of the last card, 78'
+        assert game["league_name"] == "English Premier League"
+
+    def test_rugby_events_without_the_substitutions(self):
+        game = self._games(_load("rugby", "scoreboard_premiership_2026"), "rugby")[0]
+        assert game["match_details"][:3] == [
+            "try - 5': Steven Luatua", "conversion - 5': James Williams", "yellow card - 6': Pouri Rakete-Stones"]
+        assert not any("substitut" in d for d in game["match_details"])
+        events = game["key_events"]
+        assert len(events) == len(game["match_details"])
+        assert (events[0]["team"], events[0]["athletes"], events[0]["scoring_play"]) == ("Bristol Rugby", ["Steven Luatua"], True)
+        assert (events[2]["team"], events[2]["scoring_play"]) == ("Newcastle Falcons", False)
+
+    def test_rugby_names_and_form(self):
+        game = self._games(_load("rugby", "scoreboard_premiership_2026"), "rugby")[0]
+        assert game["league_name"] == "Gallagher Prem"
+        assert game["home_record"] == game["away_record"] == ""
+
+    def test_no_false_time_while_the_kick_off_is_open(self):
+        first, second = self._games(_load("mlb", "scoreboard_2027"), "mlb")
+        assert first["date"] == "19/02/2027"  # was "06:00": midnight in New York
+        assert second["date"] == "19/02/2027 19:05"
+
+    def test_kick_off_in_home_assistants_zone(self):
+        data = _load("rugby", "scoreboard_top14_2026")
+        assert self._games(data, "rugby")[0]["date"] == "27/12/2026 14:00"
+        assert self._games(data, "rugby", "Europe/London")[0]["date"] == "27/12/2026 13:00"
+
+    def test_team_schedule_shape_keeps_its_games(self):
+        data = _load("soccer", "scoreboard_epl_2026")
+        for event in data["events"]:
+            comp = event["competitions"][0]
+            comp["status"] = event.pop("status")
+            for c in comp["competitors"]:
+                c["score"] = {"value": float(c["score"]), "displayValue": c["score"]}
+        game = self._games(data, "soccer")[0]
+        assert (game["state"], game["home_score"], game["away_score"]) == ("post", "2", "0")
+
+    def test_a_club_never_gets_a_countrys_flag(self):
+        # ESPN sends the flag of the USA for Perpignan and Vanuatu's for Vannes.
+        club = "https://a.espncdn.com/i/teamlogos/rugby/teams/500/25900.png"
+        flag = "https://a.espncdn.com/i/teamlogos/countries/500/%s.png"
+
+        def logos(home, away):
+            data = _load("rugby", "scoreboard_top14_2026")
+            for c, url in zip(data["events"][0]["competitions"][0]["competitors"], (home, away)):
+                c["team"]["logo"] = url
+            game = self._games(data, "rugby")[0]
+            return {game["home_logo"], game["away_logo"]}
+
+        assert logos(flag % "usa", club) == {"", club}
+        assert logos(club, flag % "van") == {"", club}
+        assert logos(flag % "esp", flag % "arg") == {flag % "esp", flag % "arg"}
+        assert logos(flag % "esp", "") == {flag % "esp", ""}
+
+    def test_empty_parts_lose_no_game(self):
+        data = _load("rugby", "scoreboard_premiership_2026")
+        data["events"][0]["competitions"][0].update(details=None, notes=None, odds=None, situation=None)
+        assert len(self._games(data, "rugby")) == 1
+
+    def test_top_14_games_before_espns_first_day(self):
+        # ESPN says the season starts on 2 January, and sends seven games for 27 December.
+        import asyncio
+        from datetime import datetime
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock
+        from custom_components.sports_live.season import filter_events_to_season
+        from custom_components.sports_live.sports import get_profile
+        data = _load("rugby", "scoreboard_top14_2026")
+        module = TestStaleStandings()._load_coordinator()
+        c = SimpleNamespace(_competition="270559", _profile=get_profile("rugby"), _season_start=None,
+                            _season_end=None, _season_resolved_at=None, _fetch=AsyncMock(return_value=data))
+        asyncio.run(module.SportsLiveCoordinator._resolve_season_dates(c))
+        assert c._season_end == datetime(2027, 7, 2) and c._season_start == datetime(2026, 7, 2)
+        assert len(filter_events_to_season(data, c._season_start, c._season_end)["events"]) == 7
+
+
+class TestSensorOfEverySport:
+    """sensor.py needs a real Home Assistant, so single functions are taken out of its source."""
+    SOURCE = (Path(__file__).parent.parent / "custom_components/sports_live/sensor.py").read_text()
+
+    def _function(self, name, **names):
+        import ast
+        node = next(n for n in ast.walk(ast.parse(self.SOURCE)) if isinstance(n, ast.FunctionDef) and n.name == name)
+        node.decorator_list = []
+        exec(compile(ast.Module(body=[node], type_ignores=[]), "sensor.py", "exec"), names)
+        return names[name]
+
+    def _names(self, constant):
+        import re
+        body = re.search(constant + r"[^\n]*\{(.*?)\}\)", self.SOURCE, re.S).group(1)
+        return set(re.findall(r'"(\w+)"', body))
+
+    def test_big_attributes_stay_out_of_the_recorder(self):
+        assert {"matches", "next_match", "standings_groups", "rounds", "playoff_picture", "player_leaders",
+                "mvp_race", "articles"} <= self._names("_unrecorded_attributes = ")
+
+    def test_what_a_rugby_season_leaves_for_the_recorder(self):
+        # 200 games: the live attribute may be big, the stored rest must be far below 16384 bytes.
+        from types import SimpleNamespace
+        from custom_components.sports_live.parsers.scoreboard import process_scoreboard
+        parsed = process_scoreboard(_load("rugby", "scoreboard_premiership_2026"), _mock_hass(), sport="rugby")
+        game = parsed["matches"][0]
+        season = [{**game, "state": "pre" if i > 90 else "post", "date_iso": f"2026-01-01T{i:05}"} for i in range(200)]
+        cls = SimpleNamespace(_MATCH_STORAGE_FIELDS=self._names("_MATCH_STORAGE_FIELDS = "), _MATCH_ENRICHMENT_FIELDS=set())
+        trim = self._function("_trim_matches_for_storage")
+        kept = trim(cls, list(reversed(season)), max_upcoming=60)
+        assert [m["date_iso"][-5:] for m in kept[:2]] == ["00091", "00092"] and len(kept) == 80
+        assert len(trim(cls, season)) == 109 + 20  # one team's schedule stays whole
+        assert all("key_events" not in m for m in kept)
+        attrs = {**parsed, "matches": kept}
+        stored = {k: v for k, v in attrs.items() if k not in self._names("_unrecorded_attributes = ")}
+        assert len(json.dumps(attrs)) > 16384 > 2000 > len(json.dumps(stored))
+
+    def test_who_scored_in_rugby_and_soccer(self):
+        scorers = self._function("_extract_scorers")
+        assert scorers(None, [], ["try - 5': Steven Luatua"], 7) == [{"player": "Steven Luatua", "minute": "5"}]
+        assert scorers(None, [], ["Penalty - Scored - 44': A", "Yellow Card - 45': B"], 1) == [{"player": "A", "minute": "44"}]
+
+    @pytest.mark.parametrize("detail, kind", [
+        ("yellow card - 6': Pouri Rakete-Stones", "YELLOW"), ("Red Card - 60': X", "RED"), ("try - 5': Y", None)])
+    def test_rugby_cards_send_an_event_too(self, detail, kind):
+        from types import SimpleNamespace
+        sent = []
+        sensor = SimpleNamespace(
+            _sport_profile=SimpleNamespace(sport_id="rugby"), _competition_code="267979", _attr_name="x",
+            hass=SimpleNamespace(bus=SimpleNamespace(fire=lambda name, data: sent.append(data["discipline_type"]))))
+        self._function("_fire_discipline_event", EVENT_DISCIPLINE="d")(sensor, detail, {})
+        assert sent == ([kind] if kind else [])
 
 
 class TestSeasonEventFilter:

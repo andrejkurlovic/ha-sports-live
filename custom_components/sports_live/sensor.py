@@ -285,6 +285,13 @@ async def async_setup_entry(
 class SportsLiveSensor(CoordinatorEntity, SensorEntity):
     """One entity backed by SportsLiveCoordinator data."""
 
+    # The cards get these live. Home Assistant's history does not keep them: a season of matches
+    # is far over the 16384 bytes it can store, and it then dropped all attributes with a warning.
+    _unrecorded_attributes = frozenset({
+        "matches", "next_match", "standings_groups", "zones", "rounds", "playoff_picture",
+        "player_leaders", "mvp_race", "articles", "league_info",
+    })
+
     def __init__(self, coordinator: SportsLiveCoordinator, entry: ConfigEntry,
                  sensor_type: str, unique_suffix: str, sport_profile,
                  team_name: str | None, competition_code: str,
@@ -539,7 +546,9 @@ class SportsLiveSensor(CoordinatorEntity, SensorEntity):
         if include_team_info:
             attrs["team_name"] = self._team_name
             attrs["team_logo"] = parsed.get("team_logo")
-        attrs["matches"] = self._trim_matches_for_storage(matches)
+        # One team's schedule stays whole; of a whole competition only the nearest games.
+        attrs["matches"] = self._trim_matches_for_storage(
+            matches, max_upcoming=None if team_name else self._MAX_UPCOMING)
         attrs.update(computed)
         if include_competition_code:
             attrs["competition_code"] = self._competition_code
@@ -770,9 +779,10 @@ class SportsLiveSensor(CoordinatorEntity, SensorEntity):
 
     def _fire_discipline_event(self, detail_str: str, match: dict):
         card_type = None
-        if "Yellow Card" in detail_str:
+        kind = detail_str.lower()  # soccer "Yellow Card", rugby "yellow card"
+        if "yellow card" in kind:
             card_type = "yellow"
-        elif "Red Card" in detail_str:
+        elif "red card" in kind:
             card_type = "red"
         else:
             return
@@ -863,13 +873,19 @@ class SportsLiveSensor(CoordinatorEntity, SensorEntity):
         "home_statistics", "away_statistics",
     })
 
+    # A season has up to 2400 games (MLB), about 1 KB each, sent to every open dashboard.
+    _MAX_UPCOMING = 60
+
     @classmethod
-    def _trim_matches_for_storage(cls, matches: list, *, include_enrichment: bool = False) -> list:
-        """Keep live + upcoming + last 20 finished (by date) and strip heavy fields
-        to stay under the 16 KB recorder cap. When include_enrichment is set (single
-        tracked match), the summary-enrichment fields are retained as well."""
+    def _trim_matches_for_storage(cls, matches: list, *, include_enrichment: bool = False,
+                                  max_upcoming: int | None = None) -> list:
+        """Keep live + upcoming (the nearest ``max_upcoming``) + last 20 finished (by date) and
+        strip heavy fields. When include_enrichment is set (single tracked match), the
+        summary-enrichment fields are retained as well."""
         live = [m for m in matches if m.get("state") == "in"]
         upcoming = [m for m in matches if m.get("state") == "pre"]
+        if max_upcoming is not None:
+            upcoming = sorted(upcoming, key=lambda m: m.get("date_iso") or "")[:max_upcoming]
         finished = sorted(
             (m for m in matches if m.get("state") == "post"),
             key=lambda m: m.get("date_iso") or m.get("date") or "",
@@ -889,7 +905,10 @@ class SportsLiveSensor(CoordinatorEntity, SensorEntity):
     def _extract_scorers(self, prev: list, curr: list, count: int) -> list:
         new_goals = []
         for detail in curr:
-            if detail not in prev and "Goal" in detail:
+            # "Goal - Header", "Penalty - Scored"; rugby "try", "conversion", "penalty goal"
+            kind = detail.split("': ")[0].lower()
+            if detail not in prev and any(
+                    word in kind for word in ("goal", "- scored", "try", "conversion")):
                 try:
                     parts = detail.split("': ")
                     if len(parts) == 2:

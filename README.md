@@ -134,7 +134,10 @@ broadcast: "NBC"        # ESPN US-market data (may be empty outside NFL)
 broadcast_uk: "Sky Sports / TNT Sports"   # UK channel(s), always populated
 ```
 
-Rugby standings additionally include `bonus_points`, `tries_for`, and `tries_against`.
+Rugby standings additionally include `bonus_points`, `tries_for`, `tries_against` and `form` (the last five results). A field a sport does not have is left out.
+Where ESPN marks places (Champions League, relegation, knocked out), `zones` lists its words and colours and each row's `zone` is the index in that list.
+`stale_season` appears instead of a table when ESPN's newest table is years old (Top 14: 2022-23).
+Big lists (`matches`, `standings_groups`, `rounds`, …) reach the cards but are kept out of the recorder database. The list of a whole competition holds live games, the next 60 and the last 20.
 
 US leagues are ordered by ESPN's playoff seed; before ESPN gives seeds, by win percentage (NHL: points), then point difference, then points scored, then name.
 NFL rows also carry `division` and `division_games_behind`, and the NFL bracket sensor carries `playoff_picture` until the first real playoff game is known.
