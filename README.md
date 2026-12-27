@@ -136,7 +136,7 @@ broadcast_uk: "Sky Sports / TNT Sports"   # UK channel(s), always populated
 
 Rugby standings additionally include `bonus_points`, `tries_for`, `tries_against` and `form` (the last five results). A field a sport does not have is left out.
 Where ESPN marks places (Champions League, relegation, knocked out), `zones` lists its words and colours and each row's `zone` is the index in that list.
-`stale_season` appears instead of a table when ESPN's newest table is years old (Top 14: 2022-23).
+Top 14: ESPN's usual table is from 2022-23, so this season's comes from its core service. `stale_season` appears instead of a table when neither has a current one.
 Big lists (`matches`, `standings_groups`, `rounds`, …) reach the cards but are kept out of the recorder database. The list of a whole competition holds live games, the next 60 and the last 20.
 
 US leagues are ordered by ESPN's playoff seed; before ESPN gives seeds, by win percentage (NHL: points), then point difference, then points scored, then name.

@@ -1,0 +1,2020 @@
+{
+ "/2027/types/1/groups?limit=20": {
+  "items": [
+   {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/types/1/groups/1?lang=en&region=us"
+   }
+  ]
+ },
+ "/2027/types/1/groups/1/standings/0": {
+  "standings": [
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/270567?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "WLWLW",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "27.3"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "38.9"
+       },
+       {
+        "name": "differential",
+        "displayValue": "+11.6"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "3"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "1"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "+128"
+       },
+       {
+        "name": "points",
+        "displayValue": "37"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "300"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "428"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".727"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "8"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "5"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "1"
+       },
+       {
+        "name": "rank",
+        "displayValue": "1"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "40"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "4"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "16"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "56"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/25922?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "LWWLW",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "23.3"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "29.8"
+       },
+       {
+        "name": "differential",
+        "displayValue": "+6.5"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "3"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "2"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "+72"
+       },
+       {
+        "name": "points",
+        "displayValue": "37"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "256"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "328"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".727"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "8"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "5"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "1"
+       },
+       {
+        "name": "rank",
+        "displayValue": "2"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "32"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "4"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "16"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "48"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/143737?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "LWLWL",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "21.5"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "29.0"
+       },
+       {
+        "name": "differential",
+        "displayValue": "+7.5"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "4"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "3"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "+82"
+       },
+       {
+        "name": "points",
+        "displayValue": "32"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "237"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "319"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".636"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "7"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "4"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "0"
+       },
+       {
+        "name": "rank",
+        "displayValue": "3"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "34"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "4"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "8"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "42"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/25918?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "LLWLW",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "21.2"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "29.8"
+       },
+       {
+        "name": "differential",
+        "displayValue": "+8.6"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "4"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "4"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "+95"
+       },
+       {
+        "name": "points",
+        "displayValue": "32"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "233"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "328"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".636"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "7"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "4"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "0"
+       },
+       {
+        "name": "rank",
+        "displayValue": "4"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "29"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "4"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "17"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "46"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/143736?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "WLWWL",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "28.6"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "31.5"
+       },
+       {
+        "name": "differential",
+        "displayValue": "+2.9"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "4"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "5"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "+31"
+       },
+       {
+        "name": "points",
+        "displayValue": "32"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "315"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "346"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".636"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "7"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "4"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "1"
+       },
+       {
+        "name": "rank",
+        "displayValue": "5"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "44"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "3"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "1"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "45"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/25986?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "LWWLW",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "22.1"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "24.8"
+       },
+       {
+        "name": "differential",
+        "displayValue": "+2.7"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "5"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "6"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "+30"
+       },
+       {
+        "name": "points",
+        "displayValue": "31"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "243"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "273"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".545"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "6"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "7"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "3"
+       },
+       {
+        "name": "rank",
+        "displayValue": "6"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "26"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "4"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "8"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "34"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/119318?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "LWLWW",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "26.3"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "24.4"
+       },
+       {
+        "name": "differential",
+        "displayValue": "-1.9"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "5"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "7"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "-21"
+       },
+       {
+        "name": "points",
+        "displayValue": "26"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "289"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "268"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".545"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "6"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "2"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "0"
+       },
+       {
+        "name": "rank",
+        "displayValue": "7"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "32"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "2"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "2"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "34"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/25912?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "WLLWL",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "30.5"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "28.4"
+       },
+       {
+        "name": "differential",
+        "displayValue": "-2.1"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "6"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "8"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "-24"
+       },
+       {
+        "name": "points",
+        "displayValue": "25"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "336"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "312"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".455"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "5"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "5"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "3"
+       },
+       {
+        "name": "rank",
+        "displayValue": "8"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "47"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "2"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "-7"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "40"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/25917?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "WLWWL",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "25.8"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "25.3"
+       },
+       {
+        "name": "differential",
+        "displayValue": "-0.5"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "6"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "9"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "-6"
+       },
+       {
+        "name": "points",
+        "displayValue": "24"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "284"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "278"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".455"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "5"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "4"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "3"
+       },
+       {
+        "name": "rank",
+        "displayValue": "9"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "32"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "1"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "0"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "32"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/25921?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "WLLTL",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "28.5"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "23.5"
+       },
+       {
+        "name": "differential",
+        "displayValue": "-5.0"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "6"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "10"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "-56"
+       },
+       {
+        "name": "points",
+        "displayValue": "21"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "314"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "258"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "1"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".409"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "4"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "3"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "1"
+       },
+       {
+        "name": "rank",
+        "displayValue": "10"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "37"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "2"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "-4"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "33"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/99855?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "WWLWW",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "30.6"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "23.7"
+       },
+       {
+        "name": "differential",
+        "displayValue": "-6.9"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "7"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "11"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "-76"
+       },
+       {
+        "name": "points",
+        "displayValue": "19"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "337"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "261"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".364"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "4"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "3"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "2"
+       },
+       {
+        "name": "rank",
+        "displayValue": "11"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "45"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "1"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "-13"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "32"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/25920?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "LWLLL",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "34.2"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "26.2"
+       },
+       {
+        "name": "differential",
+        "displayValue": "-8.0"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "8"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "12"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "-88"
+       },
+       {
+        "name": "points",
+        "displayValue": "16"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "376"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "288"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".273"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "3"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "4"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "4"
+       },
+       {
+        "name": "rank",
+        "displayValue": "12"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "53"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "0"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "-18"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "35"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/289337?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "LWWTW",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "28.5"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "23.5"
+       },
+       {
+        "name": "differential",
+        "displayValue": "-5.0"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "7"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "13"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "-56"
+       },
+       {
+        "name": "points",
+        "displayValue": "16"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "314"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "258"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "1"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".318"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "3"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "2"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "1"
+       },
+       {
+        "name": "rank",
+        "displayValue": "13"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "42"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "1"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "-9"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "33"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/25916?lang=en&region=us"
+    },
+    "records": [
+     {
+      "summary": "WLLLL",
+      "stats": [
+       {
+        "name": "OTLosses",
+        "displayValue": "0"
+       },
+       {
+        "name": "OTWins",
+        "displayValue": "0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "displayValue": "29.2"
+       },
+       {
+        "name": "avgPointsFor",
+        "displayValue": "19.1"
+       },
+       {
+        "name": "differential",
+        "displayValue": "-10.1"
+       },
+       {
+        "name": "divisionWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesBehind",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "11"
+       },
+       {
+        "name": "leagueWinPercent",
+        "displayValue": "0.000"
+       },
+       {
+        "name": "gamesLost",
+        "displayValue": "8"
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "14"
+       },
+       {
+        "name": "pointsDifference",
+        "displayValue": "-111"
+       },
+       {
+        "name": "points",
+        "displayValue": "15"
+       },
+       {
+        "name": "pointsAgainst",
+        "displayValue": "321"
+       },
+       {
+        "name": "pointsFor",
+        "displayValue": "210"
+       },
+       {
+        "name": "streak",
+        "displayValue": "-"
+       },
+       {
+        "name": "gamesDrawn",
+        "displayValue": "0"
+       },
+       {
+        "name": "winPercent",
+        "displayValue": ".273"
+       },
+       {
+        "name": "gamesWon",
+        "displayValue": "3"
+       },
+       {
+        "name": "bonusPoints",
+        "displayValue": "3"
+       },
+       {
+        "name": "gamesBye",
+        "displayValue": "0"
+       },
+       {
+        "name": "bonusPointsLosing",
+        "displayValue": "3"
+       },
+       {
+        "name": "rank",
+        "displayValue": "14"
+       },
+       {
+        "name": "triesAgainst",
+        "displayValue": "42"
+       },
+       {
+        "name": "bonusPointsTry",
+        "displayValue": "0"
+       },
+       {
+        "name": "triesDifference",
+        "displayValue": "-17"
+       },
+       {
+        "name": "triesFor",
+        "displayValue": "25"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "/2027/teams/270567": {
+  "id": "270567",
+  "displayName": "Pau",
+  "abbreviation": "SEC",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500/270567.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   },
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500-dark/270567.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "dark"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   }
+  ]
+ },
+ "/2027/teams/25922": {
+  "id": "25922",
+  "displayName": "Stade Toulousain",
+  "abbreviation": "STA",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500/25922.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   },
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500-dark/25922.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "dark"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   }
+  ]
+ },
+ "/2027/teams/143737": {
+  "id": "143737",
+  "displayName": "Bordeaux Begles",
+  "abbreviation": "UNI",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500/143737.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   },
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500-dark/143737.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "dark"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   }
+  ]
+ },
+ "/2027/teams/25918": {
+  "id": "25918",
+  "displayName": "Montpellier Herault",
+  "abbreviation": "MON",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500/25918.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   }
+  ]
+ },
+ "/2027/teams/143736": {
+  "id": "143736",
+  "displayName": "Lyon",
+  "abbreviation": "LYO",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500/143736.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   }
+  ]
+ },
+ "/2027/teams/25986": {
+  "id": "25986",
+  "displayName": "Toulon",
+  "abbreviation": "RC",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500/25986.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   },
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500-dark/25986.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "dark"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   }
+  ]
+ },
+ "/2027/teams/119318": {
+  "id": "119318",
+  "displayName": "La Rochelle",
+  "abbreviation": "STA",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500/119318.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   }
+  ]
+ },
+ "/2027/teams/25912": {
+  "id": "25912",
+  "displayName": "Bayonne",
+  "abbreviation": "BAY"
+ },
+ "/2027/teams/25917": {
+  "id": "25917",
+  "displayName": "Clermont Auvergne",
+  "abbreviation": "ASM",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500/25917.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   },
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500-dark/25917.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "dark"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   }
+  ]
+ },
+ "/2027/teams/25921": {
+  "id": "25921",
+  "displayName": "Stade Francais Paris",
+  "abbreviation": "STA",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500/25921.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   },
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500-dark/25921.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "dark"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   }
+  ]
+ },
+ "/2027/teams/99855": {
+  "id": "99855",
+  "displayName": "Racing 92",
+  "abbreviation": "RAC",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500/99855.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   },
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500-dark/99855.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "dark"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   }
+  ]
+ },
+ "/2027/teams/25920": {
+  "id": "25920",
+  "displayName": "Perpignan",
+  "abbreviation": "USA",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+    "width": 500,
+    "height": 500,
+    "alt": "Perpignan",
+    "rel": [
+     "country-flag",
+     "full",
+     "default"
+    ]
+   }
+  ]
+ },
+ "/2027/teams/289337": {
+  "id": "289337",
+  "displayName": "Vannes",
+  "abbreviation": "VAN",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/van.png",
+    "width": 500,
+    "height": 500,
+    "alt": "Vannes",
+    "rel": [
+     "country-flag",
+     "full",
+     "default"
+    ]
+   }
+  ]
+ },
+ "/2027/teams/25916": {
+  "id": "25916",
+  "displayName": "Castres Olympique",
+  "abbreviation": "CAS",
+  "logos": [
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500/25916.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "default"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   },
+   {
+    "href": "https://a.espncdn.com/i/teamlogos/rugby/teams/500-dark/25916.png",
+    "width": 500,
+    "height": 500,
+    "alt": "",
+    "rel": [
+     "full",
+     "dark"
+    ],
+    "lastUpdated": "2018-06-05T12:12Z"
+   }
+  ]
+ }
+}

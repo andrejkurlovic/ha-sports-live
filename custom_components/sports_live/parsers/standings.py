@@ -205,6 +205,45 @@ def _zone_index(entry: dict, zones: list[dict]) -> int | None:
     return zones.index(zone)
 
 
+def table_from_core(old: dict, tables: list[dict], teams: dict[str, dict], year: int) -> dict:
+    """ESPN's core tables of season ``year`` in the shape of its usual standings answer.
+
+    For leagues whose usual answer is years old (Top 14: 2022-23) while the core service has the
+    table of today. ``old`` gives the sport's uid and says how the league writes a season
+    ("2022-23" or "2023"); ``teams`` holds the clubs by id. Empty when nobody has played yet.
+    """
+    children = []
+    for table in tables:
+        entries = []
+        for row in table.get("standings") or []:
+            team = teams.get(ref_id(row.get("team")))
+            record = next((r for r in row.get("records") or [] if r.get("stats")), None)
+            if not team or not record:
+                return {}  # half a table is worse than none
+            # A flag against a club badge is wrong (Vannes "VAN"): the card draws a shield instead.
+            logos = [l for l in team.get("logos") or []
+                     if l and "/teamlogos/countries/" not in str(l.get("href"))]
+            stats = [*record["stats"], {"name": "overall", "displayValue": record.get("summary", "")}]
+            entries.append({"team": {**team, "logos": logos}, "stats": stats})
+        if entries:
+            children.append({"name": old.get("name", ""), "standings": {"season": year, "entries": entries}})
+    if not any(_num(_entry_stats(e), "gamesPlayed") for c in children for e in c["standings"]["entries"]):
+        return {}
+    first = ((old.get("children") or [{}])[0]).get("standings") or {}
+    over_new_year = "-" in str(first.get("seasonDisplayName") or "")
+    label = f"{year - 1}-{year % 100:02d}" if over_new_year else str(year)
+    for child in children:
+        child["standings"]["seasonDisplayName"] = label
+    return {"uid": old.get("uid", ""), "name": old.get("name", ""), "children": children,
+            "season": {"year": year}, "seasons": [{"year": year, "displayName": label}]}
+
+
+def ref_id(node: dict | None) -> str:
+    """The id at the end of a core ``$ref`` ("…/teams/25922?lang=en" gives "25922")."""
+    found = re.search(r"/(\d+)(?:\?|$)", str((node or {}).get("$ref") or ""))
+    return found.group(1) if found else ""
+
+
 def _table_season(data: dict, seasons: list[dict]) -> tuple[int | None, dict | None]:
     """(year, season) these tables belong to, as the tables say themselves.
 

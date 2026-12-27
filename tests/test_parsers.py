@@ -899,6 +899,37 @@ class TestStaleStandings:
         assert out is fresh and any("season=" in u for u in calls)
 
 
+    def _top14(self, answers):
+        import asyncio
+        old = {"uid": "s:300~l:270559", "name": "Top 14", "season": {"year": 2027}, "children": [
+            {"name": "2022/23", "standings": {"season": 2023, "seasonDisplayName": "2022-23", "entries": [1]}}]}
+        calls = []
+        async def fetch(url):
+            calls.append(url)
+            return next((v for k, v in answers.items() if url.endswith(k)), {})
+        c = self._load_coordinator()
+        url = "https://site.web.api.espn.com/apis/v2/sports/rugby/270559/standings"
+        return asyncio.run(c.fetch_core_table(fetch, url, old, 2026)), calls
+
+    def test_top14_table_comes_from_the_core_service(self):
+        # Real answer of 27 Dec 2026: the usual address still gives 2022-23.
+        from custom_components.sports_live.parsers.standings import process_standings
+        core = _load("rugby", "core_top14_2027")
+        table, _calls = self._top14(core)
+        out = process_standings(table)
+        rows = out["standings_groups"][0]["standings"]
+        assert out["season"] == "2026-27" and "stale_season" not in out
+        assert len(rows) == 14 and [r["rank"] for r in rows] == list(range(1, 15))
+        assert (rows[0]["points"], rows[0]["wins"], rows[0]["bonus_points"], rows[0]["form"]) == ("37", "8", "5", "WLWLW")
+        assert sum(int(r["wins"]) for r in rows) == sum(int(r["losses"]) for r in rows)
+        assert not any("/countries/" in r.get("team_logo", "") for r in rows)
+        assert next(r for r in rows if r["team_name"] == "Vannes").get("team_logo", "") == ""
+
+    def test_top14_half_a_table_is_not_shown(self):
+        core = dict(_load("rugby", "core_top14_2027"))
+        core.pop(next(k for k in core if "/teams/" in k))
+        assert self._top14(core)[0] == {}
+
     def test_nfl_in_january_keeps_this_seasons_table_with_one_request(self, monkeypatch):
         # NFL season "2026" runs into 2027: that is not an old table, and 2027's is still empty.
         import asyncio

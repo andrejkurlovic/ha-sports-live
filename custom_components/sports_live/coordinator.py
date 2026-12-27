@@ -21,7 +21,7 @@ from .const import (
     SENSOR_STANDINGS, SENSOR_MATCHES, SENSOR_NEXT_MATCH, SENSOR_SCHEDULE,
     SENSOR_SCHEDULE_ALL, SENSOR_NEWS, SENSOR_BRACKET, SENSOR_ALL_TODAY, DATA_PLAYERS,
 )
-from .parsers.standings import teams_by_id
+from .parsers.standings import ref_id, table_from_core, teams_by_id
 from .parsers.summary import mvp_favourites, process_mvp_race, process_player_leaders, read_athlete
 from .sports import get_profile
 
@@ -55,6 +55,35 @@ def standings_is_stale(data: dict, now_year: int) -> bool:
         return bool(years) and max(years) < now_year
     except (ValueError, TypeError, AttributeError):
         return False
+
+
+_CORE_TEAMS: dict = {}  # clubs by "league/season/id"; they do not change during a season
+
+
+async def fetch_core_table(fetch, url: str, old: dict, now_year: int) -> dict:
+    """This season's table from ESPN's core service, or {} when it has none either.
+
+    Used only when the usual answer is years old and asking for the season gives nothing.
+    """
+    league = re.search(r"/sports/([a-z]+)/([^/?]+)/standings", url)
+    if not league:
+        return {}
+    base = f"https://sports.core.api.espn.com/v2/sports/{league[1]}/leagues/{league[2]}/seasons"
+    for year in (now_year + 1, now_year):
+        groups = (await fetch(f"{base}/{year}/types/1/groups?limit=20")).get("items") or []
+        tables = [await fetch(f"{base}/{year}/types/1/groups/{ref_id(g)}/standings/0") for g in groups]
+        ids = {ref_id(row.get("team")) for t in tables for row in t.get("standings") or []}
+        for team in ids:
+            key = f"{league[2]}/{year}/{team}"
+            if key not in _CORE_TEAMS:
+                found = await fetch(f"{base}/{year}/teams/{team}")
+                if found:
+                    _CORE_TEAMS[key] = found
+        teams = {t: _CORE_TEAMS[f"{league[2]}/{year}/{t}"] for t in ids if f"{league[2]}/{year}/{t}" in _CORE_TEAMS}
+        table = table_from_core(old, tables, teams, year)
+        if table:
+            return table
+    return {}
 
 
 class SportsLiveCoordinator(DataUpdateCoordinator):
@@ -221,7 +250,8 @@ class SportsLiveCoordinator(DataUpdateCoordinator):
         """Standings for the *current* season.
 
         ESPN's default standings can be years out of date for some leagues. If the default
-        looks stale, probe the current/next season IDs and use the first with real entries.
+        looks stale, probe the current/next season IDs and use the first with real entries;
+        without any, take the table from ESPN's core service (Top 14).
         """
         url = self._profile.standings_url(self._competition)
         data = await self._fetch(url)
@@ -233,6 +263,7 @@ class SportsLiveCoordinator(DataUpdateCoordinator):
                 entries = (((cand.get("children") or [{}])[0]).get("standings") or {}).get("entries")
                 if entries:
                     return cand
+            return await fetch_core_table(self._fetch, url, data, now_year) or data
         return data
 
     async def _fetch_scoreboard(self, _range_url: str = "") -> dict:
