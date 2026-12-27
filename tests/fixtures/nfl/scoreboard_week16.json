@@ -1,0 +1,599 @@
+{
+  "season": {
+    "type": 2,
+    "year": 2026
+  },
+  "week": {
+    "number": 16
+  },
+  "leagues": [
+    {
+      "abbreviation": "NFL",
+      "season": {
+        "year": 2026,
+        "startDate": "2026-08-06T07:00Z",
+        "endDate": "2027-02-16T07:59Z",
+        "displayName": "2026"
+      },
+      "logos": [
+        {
+          "href": "https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png",
+          "width": 500,
+          "height": 500,
+          "alt": "",
+          "rel": [
+            "full",
+            "default"
+          ],
+          "lastUpdated": "2018-06-05T12:07Z"
+        }
+      ],
+      "calendarStartDate": "2026-08-06T07:00Z",
+      "calendarEndDate": "2027-02-16T07:59Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "401873145",
+      "uid": "s:20~l:28~e:401873145",
+      "date": "2026-12-26T21:30Z",
+      "name": "Cincinnati Bengals at Indianapolis Colts",
+      "season": {
+        "year": 2026,
+        "type": 2,
+        "slug": "regular-season"
+      },
+      "week": {
+        "number": 16
+      },
+      "status": {
+        "clock": 140.0,
+        "displayClock": "2:20",
+        "period": 3,
+        "type": {
+          "id": "2",
+          "name": "STATUS_IN_PROGRESS",
+          "state": "in",
+          "completed": false,
+          "description": "In Progress",
+          "detail": "2:20 - 3rd Quarter",
+          "shortDetail": "2:20 - 3rd"
+        }
+      },
+      "links": [
+        {
+          "language": "en-US",
+          "rel": [
+            "live",
+            "desktop",
+            "event"
+          ],
+          "href": "https://www.espn.com/nfl/game?gameId=401873145",
+          "text": "Gamecast",
+          "shortText": "Gamecast",
+          "isExternal": false,
+          "isPremium": false
+        }
+      ],
+      "competitions": [
+        {
+          "timeValid": true,
+          "attendance": 0,
+          "notes": [],
+          "details": null,
+          "situation": {
+            "downDistanceText": "1st & Goal at IND 9",
+            "homeTimeouts": 3,
+            "awayTimeouts": 3,
+            "lastPlay": {
+              "text": "Official Timeout at 02:20."
+            }
+          },
+          "venue": {
+            "fullName": "Lucas Oil Stadium",
+            "address": {
+              "city": "Indianapolis",
+              "state": "IN",
+              "country": "USA"
+            }
+          },
+          "geoBroadcasts": [
+            {
+              "media": {
+                "shortName": "NFL Net"
+              }
+            }
+          ],
+          "competitors": [
+            {
+              "id": "11",
+              "homeAway": "home",
+              "score": "16",
+              "records": [
+                {
+                  "name": "overall",
+                  "abbreviation": "Any",
+                  "type": "total",
+                  "summary": "4-10"
+                }
+              ],
+              "team": {
+                "id": "11",
+                "displayName": "Indianapolis Colts",
+                "abbreviation": "IND",
+                "color": "003b75",
+                "alternateColor": "ffffff",
+                "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ind.png"
+              }
+            },
+            {
+              "id": "4",
+              "homeAway": "away",
+              "score": "27",
+              "records": [
+                {
+                  "name": "overall",
+                  "abbreviation": "Any",
+                  "type": "total",
+                  "summary": "9-5"
+                }
+              ],
+              "team": {
+                "id": "4",
+                "displayName": "Cincinnati Bengals",
+                "abbreviation": "CIN",
+                "color": "fb4f14",
+                "alternateColor": "000000",
+                "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cin.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401873147",
+      "uid": "s:20~l:28~e:401873147",
+      "date": "2026-12-27T01:00Z",
+      "name": "Washington Commanders at Minnesota Vikings",
+      "season": {
+        "year": 2026,
+        "type": 2,
+        "slug": "regular-season"
+      },
+      "week": {
+        "number": 16
+      },
+      "status": {
+        "clock": 0.0,
+        "displayClock": "0:00",
+        "period": 0,
+        "type": {
+          "id": "1",
+          "name": "STATUS_SCHEDULED",
+          "state": "pre",
+          "completed": false,
+          "description": "Scheduled",
+          "detail": "Sat, December 26th at 8:00 PM EST",
+          "shortDetail": "12/26 - 8:00 PM EST"
+        }
+      },
+      "links": [
+        {
+          "language": "en-US",
+          "rel": [
+            "summary",
+            "desktop",
+            "event"
+          ],
+          "href": "https://www.espn.com/nfl/game/_/gameId/401873147/commanders-vikings",
+          "text": "Gamecast",
+          "shortText": "Gamecast",
+          "isExternal": false,
+          "isPremium": false
+        }
+      ],
+      "competitions": [
+        {
+          "timeValid": true,
+          "attendance": 0,
+          "notes": [],
+          "details": null,
+          "situation": null,
+          "venue": {
+            "fullName": "U.S. Bank Stadium",
+            "address": {
+              "city": "Minneapolis",
+              "state": "MN",
+              "country": "USA"
+            }
+          },
+          "geoBroadcasts": [
+            {
+              "media": {
+                "shortName": "NFL Net"
+              }
+            }
+          ],
+          "competitors": [
+            {
+              "id": "16",
+              "homeAway": "home",
+              "score": "0",
+              "records": [
+                {
+                  "name": "overall",
+                  "abbreviation": "Any",
+                  "type": "total",
+                  "summary": "10-4"
+                }
+              ],
+              "team": {
+                "id": "16",
+                "displayName": "Minnesota Vikings",
+                "abbreviation": "MIN",
+                "color": "4f2683",
+                "alternateColor": "ffc62f",
+                "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/min.png"
+              }
+            },
+            {
+              "id": "28",
+              "homeAway": "away",
+              "score": "0",
+              "records": [
+                {
+                  "name": "overall",
+                  "abbreviation": "Any",
+                  "type": "total",
+                  "summary": "6-7-1"
+                }
+              ],
+              "team": {
+                "id": "28",
+                "displayName": "Washington Commanders",
+                "abbreviation": "WSH",
+                "color": "5a1414",
+                "alternateColor": "ffb612",
+                "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/wsh.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401873140",
+      "uid": "s:20~l:28~e:401873140",
+      "date": "2026-12-25T01:15Z",
+      "name": "Houston Texans at Philadelphia Eagles",
+      "season": {
+        "year": 2026,
+        "type": 2,
+        "slug": "regular-season"
+      },
+      "week": {
+        "number": 16
+      },
+      "status": {
+        "clock": 0.0,
+        "displayClock": "0:00",
+        "period": 4,
+        "type": {
+          "id": "3",
+          "name": "STATUS_FINAL",
+          "state": "post",
+          "completed": true,
+          "description": "Final",
+          "detail": "Final",
+          "shortDetail": "Final"
+        }
+      },
+      "links": [
+        {
+          "language": "en-US",
+          "rel": [
+            "summary",
+            "desktop",
+            "event"
+          ],
+          "href": "https://www.espn.com/nfl/game/_/gameId/401873140/texans-eagles",
+          "text": "Gamecast",
+          "shortText": "Gamecast",
+          "isExternal": false,
+          "isPremium": false
+        }
+      ],
+      "competitions": [
+        {
+          "timeValid": true,
+          "attendance": 69879,
+          "notes": [],
+          "details": null,
+          "situation": null,
+          "venue": {
+            "fullName": "Lincoln Financial Field",
+            "address": {
+              "city": "Philadelphia",
+              "state": "PA",
+              "country": "USA"
+            }
+          },
+          "geoBroadcasts": [
+            {
+              "media": {
+                "shortName": "Prime Video"
+              }
+            }
+          ],
+          "competitors": [
+            {
+              "id": "21",
+              "homeAway": "home",
+              "score": "13",
+              "records": [
+                {
+                  "name": "overall",
+                  "abbreviation": "Game",
+                  "type": "total",
+                  "summary": "4-11"
+                }
+              ],
+              "team": {
+                "id": "21",
+                "displayName": "Philadelphia Eagles",
+                "abbreviation": "PHI",
+                "color": "06424d",
+                "alternateColor": "000000",
+                "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/phi.png"
+              }
+            },
+            {
+              "id": "34",
+              "homeAway": "away",
+              "score": "17",
+              "records": [
+                {
+                  "name": "overall",
+                  "abbreviation": "Game",
+                  "type": "total",
+                  "summary": "6-9"
+                }
+              ],
+              "team": {
+                "id": "34",
+                "displayName": "Houston Texans",
+                "abbreviation": "HOU",
+                "color": "021018",
+                "alternateColor": "eb0028",
+                "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/hou.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401873144",
+      "uid": "s:20~l:28~e:401873144",
+      "date": "2026-12-27T18:00Z",
+      "name": "Carolina Panthers at Pittsburgh Steelers",
+      "season": {
+        "year": 2026,
+        "type": 2,
+        "slug": "regular-season"
+      },
+      "week": {
+        "number": 16
+      },
+      "status": {
+        "clock": 0.0,
+        "displayClock": "0:00",
+        "period": 0,
+        "type": {
+          "id": "1",
+          "name": "STATUS_SCHEDULED",
+          "state": "pre",
+          "completed": false,
+          "description": "Scheduled",
+          "detail": "Sun, December 27th at 1:00 PM EST",
+          "shortDetail": "12/27 - 1:00 PM EST"
+        }
+      },
+      "links": [
+        {
+          "language": "en-US",
+          "rel": [
+            "summary",
+            "desktop",
+            "event"
+          ],
+          "href": "https://www.espn.com/nfl/game/_/gameId/401873144/panthers-steelers",
+          "text": "Gamecast",
+          "shortText": "Gamecast",
+          "isExternal": false,
+          "isPremium": false
+        }
+      ],
+      "competitions": [
+        {
+          "timeValid": true,
+          "attendance": 0,
+          "notes": [],
+          "details": null,
+          "situation": null,
+          "venue": {
+            "fullName": "Acrisure Stadium",
+            "address": {
+              "city": "Pittsburgh",
+              "state": "PA",
+              "country": "USA"
+            }
+          },
+          "geoBroadcasts": [
+            {
+              "media": {
+                "shortName": "Fox"
+              }
+            }
+          ],
+          "competitors": [
+            {
+              "id": "23",
+              "homeAway": "home",
+              "score": "0",
+              "records": [
+                {
+                  "name": "overall",
+                  "abbreviation": "Any",
+                  "type": "total",
+                  "summary": "8-5-1"
+                }
+              ],
+              "team": {
+                "id": "23",
+                "displayName": "Pittsburgh Steelers",
+                "abbreviation": "PIT",
+                "color": "000000",
+                "alternateColor": "ffb612",
+                "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/pit.png"
+              }
+            },
+            {
+              "id": "29",
+              "homeAway": "away",
+              "score": "0",
+              "records": [
+                {
+                  "name": "overall",
+                  "abbreviation": "Any",
+                  "type": "total",
+                  "summary": "8-6"
+                }
+              ],
+              "team": {
+                "id": "29",
+                "displayName": "Carolina Panthers",
+                "abbreviation": "CAR",
+                "color": "0085ca",
+                "alternateColor": "000000",
+                "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/car.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "401873155",
+      "uid": "s:20~l:28~e:401873155",
+      "date": "2026-12-29T01:15Z",
+      "name": "New York Giants at Detroit Lions",
+      "season": {
+        "year": 2026,
+        "type": 2,
+        "slug": "regular-season"
+      },
+      "week": {
+        "number": 16
+      },
+      "status": {
+        "clock": 0.0,
+        "displayClock": "0:00",
+        "period": 0,
+        "type": {
+          "id": "1",
+          "name": "STATUS_SCHEDULED",
+          "state": "pre",
+          "completed": false,
+          "description": "Scheduled",
+          "detail": "Mon, December 28th at 8:15 PM EST",
+          "shortDetail": "12/28 - 8:15 PM EST"
+        }
+      },
+      "links": [
+        {
+          "language": "en-US",
+          "rel": [
+            "summary",
+            "desktop",
+            "event"
+          ],
+          "href": "https://www.espn.com/nfl/game/_/gameId/401873155/giants-lions",
+          "text": "Gamecast",
+          "shortText": "Gamecast",
+          "isExternal": false,
+          "isPremium": false
+        }
+      ],
+      "competitions": [
+        {
+          "timeValid": true,
+          "attendance": 0,
+          "notes": [],
+          "details": null,
+          "situation": null,
+          "venue": {
+            "fullName": "Ford Field",
+            "address": {
+              "city": "Detroit",
+              "state": "MI",
+              "country": "USA"
+            }
+          },
+          "geoBroadcasts": [
+            {
+              "media": {
+                "shortName": "ESPN"
+              }
+            }
+          ],
+          "competitors": [
+            {
+              "id": "8",
+              "homeAway": "home",
+              "score": "0",
+              "records": [
+                {
+                  "name": "overall",
+                  "abbreviation": "Any",
+                  "type": "total",
+                  "summary": "11-3"
+                }
+              ],
+              "team": {
+                "id": "8",
+                "displayName": "Detroit Lions",
+                "abbreviation": "DET",
+                "color": "0076b6",
+                "alternateColor": "bbbbbb",
+                "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/det.png"
+              }
+            },
+            {
+              "id": "19",
+              "homeAway": "away",
+              "score": "0",
+              "records": [
+                {
+                  "name": "overall",
+                  "abbreviation": "Any",
+                  "type": "total",
+                  "summary": "8-5-1"
+                }
+              ],
+              "team": {
+                "id": "19",
+                "displayName": "New York Giants",
+                "abbreviation": "NYG",
+                "color": "003c7f",
+                "alternateColor": "c9243f",
+                "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyg.png"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

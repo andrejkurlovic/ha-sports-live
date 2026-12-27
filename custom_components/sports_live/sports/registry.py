@@ -109,8 +109,9 @@ _NFL = SportProfile(
         "https://site.api.espn.com/apis/site/v2/sports/football/{competition}"
         "/scoreboard?limit=1000&dates={start}-{end}"
     ),
+    # level=3 = conferences with their divisions inside; one request gives both tables
     _standings_url_tmpl=(
-        "https://site.web.api.espn.com/apis/v2/sports/football/{competition}/standings"
+        "https://site.web.api.espn.com/apis/v2/sports/football/{competition}/standings?level=3"
     ),
     _news_url_tmpl=(
         "https://site.api.espn.com/apis/site/v2/sports/football/{competition}/news?limit=15"

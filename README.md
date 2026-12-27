@@ -136,6 +136,11 @@ broadcast_uk: "Sky Sports / TNT Sports"   # UK channel(s), always populated
 
 Rugby standings additionally include `bonus_points`, `tries_for`, and `tries_against`.
 
+US leagues are ordered by ESPN's playoff seed; before ESPN gives seeds, by win percentage (NHL: points), then point difference, then points scored, then name.
+NFL rows also carry `division` and `division_games_behind`, and the NFL bracket sensor carries `playoff_picture` until the first real playoff game is known.
+It also carries `player_leaders` (top three in six categories) and `mvp_race` (five favourites, in bookmakers' order, without odds). Both are asked for every six hours and are left out when ESPN has no list.
+NFL games carry `week`, `season_type` (1 preseason, 2 regular season, 3 playoffs) and, in the playoffs, `round`.
+
 ---
 
 ## UK Broadcast Information

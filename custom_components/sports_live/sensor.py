@@ -22,7 +22,7 @@ from .const import (
     CONF_TEAM_IDS, CONF_TEAM_NAMES, CONF_ENABLED_SENSORS,
     MODE_HUB, MODE_COMPETITION, MODE_TEAM, MODE_MULTI_TEAM, MODE_ALL_TODAY, MODE_NEWS, MODE_MANUAL_TEAM,
     SENSOR_STANDINGS, SENSOR_MATCHES, SENSOR_NEXT_MATCH, SENSOR_SCHEDULE,
-    SENSOR_SCHEDULE_ALL, SENSOR_NEWS, SENSOR_BRACKET, SENSOR_ALL_TODAY,
+    SENSOR_SCHEDULE_ALL, SENSOR_NEWS, SENSOR_BRACKET, SENSOR_ALL_TODAY, DATA_PLAYERS,
     EVENT_SCORE, EVENT_DISCIPLINE, EVENT_MATCH_FINISHED,
     EVENT_LEGACY_GOAL, EVENT_LEGACY_YELLOW, EVENT_LEGACY_RED, EVENT_LEGACY_FINISHED,
     OPT_RECENT_MATCH_HOURS, OPT_IDLE_HIDE_DAYS,
@@ -32,10 +32,12 @@ from .sports import get_profile
 from .parsers.scoreboard import (
     process_scoreboard, process_news, is_within_recent_window, is_within_last_48_hours,
 )
-from .parsers.standings import process_standings
+from .parsers.standings import process_playoff_picture, process_standings
 from .parsers.bracket import process_bracket
 from .parsers.summary import process_summary
-from .season import compute_season_status, filter_events_to_season, drop_placeholder_rounds
+from .season import (
+    bracket_state, compute_season_status, filter_events_to_season, drop_placeholder_rounds,
+)
 from .broadcast_rights import enrich_matches_with_uk_broadcast
 
 
@@ -421,17 +423,20 @@ class SportsLiveSensor(CoordinatorEntity, SensorEntity):
             )
             bracket = process_bracket(raw)
             rounds = drop_placeholder_rounds(bracket.get("rounds", []))
-            if rounds:
-                last = rounds[-1]
-                self._attr_native_value = f"{last.get('name')} ({last.get('size')} teams)"
-            else:
-                self._attr_native_value = "Bracket unavailable"
+            self._attr_native_value = bracket_state(rounds, self._sport_profile.sport_id)
             self._attr_extra_state_attributes = {
                 "rounds": rounds,
                 "ties_count": bracket.get("ties_count", 0),
                 "competition_code": self._competition_code,
                 "sport": self._sport_profile.sport_id,
             }
+            if self._sport_profile.sport_id == "nfl":
+                picture = process_playoff_picture(data.get(SENSOR_STANDINGS) or {}, rounds)
+                if picture:
+                    self._attr_native_value = "Playoff picture"
+                    self._attr_extra_state_attributes["playoff_picture"] = picture
+                # "player_leaders" and "mvp_race", each only when there is one
+                self._attr_extra_state_attributes.update(data.get(DATA_PLAYERS) or {})
 
         elif stype in (SENSOR_MATCHES, SENSOR_ALL_TODAY):
             raw = data.get(stype) or {}
@@ -468,6 +473,7 @@ class SportsLiveSensor(CoordinatorEntity, SensorEntity):
                 start_date=self.coordinator._season_start.strftime("%Y-%m-%d") if self.coordinator._season_start else None,
                 end_date=self.coordinator._season_end.strftime("%Y-%m-%d") if self.coordinator._season_end else None,
                 recent_match_hours=self._recent_match_hours,
+                sport=self._sport_profile.sport_id,
             )
             next_match = parsed.get("next_match")
             matches = parsed.get("matches", [])
@@ -520,6 +526,7 @@ class SportsLiveSensor(CoordinatorEntity, SensorEntity):
             start_date=season_start.strftime("%Y-%m-%d") if season_start else None,
             end_date=season_end.strftime("%Y-%m-%d") if season_end else None,
             recent_match_hours=self._recent_match_hours,
+            sport=self._sport_profile.sport_id,
         )
         matches = parsed.get("matches", [])
         enrich_matches_with_uk_broadcast(matches, self._competition_code or "")
@@ -825,6 +832,7 @@ class SportsLiveSensor(CoordinatorEntity, SensorEntity):
 
     _MATCH_STORAGE_FIELDS = frozenset({
         "event_id", "date", "date_iso", "season_info", "league_name",
+        "week", "season_type", "round",  # NFL only
         "home_team", "home_abbrev", "home_color", "home_alt_color", "home_logo",
         "home_form", "home_score", "home_record",
         "away_team", "away_abbrev", "away_color", "away_alt_color", "away_logo",

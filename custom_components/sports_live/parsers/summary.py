@@ -10,6 +10,8 @@ This parser reads whichever keys are present, so the same function enriches
 every sport without sport-specific branching at the call site.
 """
 from __future__ import annotations
+import re
+
 from ..const import _LOGGER
 
 H2H_MAX = 10
@@ -163,4 +165,112 @@ def process_summary(data: dict) -> dict:
 
     except Exception:
         _LOGGER.exception("Error in process_summary")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# NFL player leaders and MVP race (shown by the bracket card).
+# Photo and logo addresses are not stored: the card makes them from id and abbrev.
+# ---------------------------------------------------------------------------
+
+LEADER_CATEGORIES = (
+    "passingYards", "passingTouchdowns", "rushingYards", "receivingYards", "sacks", "interceptions",
+)
+LEADERS_MAX = 3
+MVP_MAX = 5
+
+
+def process_player_leaders(data: dict) -> dict:
+    """Cut ESPN's leaders answer (over 1 MB) down to the top three of six categories.
+
+    Returns {"season", "season_type", "categories": [{"name", "players": [
+             {"id", "name", "team", "abbrev", "value"}]}]} or {} (nothing usable, or preseason).
+    """
+    try:
+        season = data.get("requestedSeason") or data.get("currentSeason") or {}
+        season_type = (season.get("type") or {}).get("type")
+        if season_type == 1:
+            return {}
+        found = {c.get("name"): c.get("leaders") or []
+                 for c in (data.get("leaders") or {}).get("categories") or []}
+        categories = []
+        for name in LEADER_CATEGORIES:
+            rows = [r for r in found.get(name, []) if isinstance(r.get("value"), (int, float))]
+            rows.sort(key=lambda r: -r["value"])
+            players = [_leader(r) for r in rows[:LEADERS_MAX]]
+            if players:
+                categories.append({"name": name, "players": players})
+        if not categories:
+            return {}
+        return {"season": season.get("displayName", ""), "season_type": season_type,
+                "categories": categories}
+    except Exception:
+        _LOGGER.exception("Error in process_player_leaders")
+        return {}
+
+
+def _leader(row: dict) -> dict:
+    athlete, team = row.get("athlete") or {}, row.get("team") or {}
+    # Not displayValue: ESPN rounds there, and 13.5 sacks would read "14".
+    value = row["value"]
+    return {
+        "id": str(athlete.get("id", "")),
+        "name": athlete.get("displayName", ""),
+        "team": team.get("shortDisplayName") or team.get("displayName", ""),
+        "abbrev": team.get("abbreviation", ""),
+        "value": int(value) if value == int(value) else value,
+    }
+
+
+def mvp_favourites(data: dict) -> list[dict]:
+    """[{"id", "place"}] of the five favourites, best first; equal favourites share a place.
+
+    The betting odds are only used here to put them in order; they are never passed on.
+    """
+    try:
+        item = next((i for i in data.get("items") or [] if i.get("name") == "Regular Season MVP"), None)
+        books = ((item or {}).get("futures") or [{}])[0].get("books") or []
+        rows = []
+        for book in books:
+            found = re.search(r"/athletes/(\d+)", (book.get("athlete") or {}).get("$ref", ""))
+            if found:
+                rows.append((found.group(1), _chance(book.get("value"))))
+        rows.sort(key=lambda r: -r[1])
+        return [{"id": pid, "place": 1 + sum(c > chance for _, c in rows)}
+                for pid, chance in rows[:MVP_MAX]]
+    except Exception:
+        _LOGGER.exception("Error in mvp_favourites")
+        return []
+
+
+def _chance(odds) -> float:
+    """American odds ("-550", "+400") as a chance between 0 and 1; unreadable counts as 0."""
+    try:
+        n = float(odds)
+    except (TypeError, ValueError):
+        return 0.5 if str(odds).upper() == "EVEN" else 0.0
+    return -n / (100 - n) if n < 0 else 100 / (100 + n)
+
+
+def read_athlete(data: dict) -> dict:
+    """The part of ESPN's athlete answer worth remembering, or {}."""
+    if not data.get("displayName"):
+        return {}
+    team = re.search(r"/teams/(\d+)", (data.get("team") or {}).get("$ref", ""))
+    return {
+        "name": data["displayName"],
+        "position": (data.get("position") or {}).get("abbreviation", ""),
+        "team_id": team.group(1) if team else "",
+    }
+
+
+def process_mvp_race(favourites: list[dict], athletes: dict, teams: dict) -> list[dict]:
+    """[{"place", "id", "name", "position", "team", "abbrev"}]; [] while a name is still missing."""
+    if any(f["id"] not in athletes for f in favourites):
+        return []
+    out = []
+    for f in favourites:
+        person = athletes[f["id"]]
+        team = teams.get(person["team_id"]) or {"team": "", "abbrev": ""}
+        out.append({**f, "name": person["name"], "position": person["position"], **team})
     return out

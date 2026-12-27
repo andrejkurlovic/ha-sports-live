@@ -626,6 +626,146 @@ class TestUSStandings:
         assert t["points"] == "85"
 
 
+class TestNFLStandings:
+    """Real ESPN answers of 26 Dec 2026. ESPN's list is ordered by clinched / out / undecided."""
+
+    def setup_method(self):
+        from custom_components.sports_live.parsers.standings import process_standings
+        self.parse = process_standings
+        self.level3 = _load("nfl", "standings_level3")
+
+    @staticmethod
+    def _places(result):
+        return [[(r["rank"], r["team_abbrev"]) for r in g["standings"]] for g in result["standings_groups"]]
+
+    def _set_seeds(self, data, value):
+        """Give every team this seed; None removes the stat, as before ESPN has any."""
+        for conf in data["children"]:
+            for div in conf["children"]:
+                for e in div["standings"]["entries"]:
+                    e["stats"] = [s for s in e["stats"] if s["name"] != "playoffSeed"]
+                    if value is not None:
+                        e["stats"].append({"name": "playoffSeed", "displayValue": value})
+        return data
+
+    def test_right_places_from_espns_default_list(self):
+        afc, nfc = self._places(self.parse(_load("nfl", "standings_default")))
+        assert afc[:8] == [(1, "BUF"), (2, "DEN"), (3, "JAX"), (4, "CIN"), (5, "KC"), (6, "PIT"), (7, "NE"), (8, "CLE")]
+        assert nfc[:8] == [(1, "SF"), (2, "CHI"), (3, "NYG"), (4, "CAR"), (5, "DET"), (6, "MIN"), (7, "SEA"), (8, "LAR")]
+        assert [r for r, _ in afc] == [r for r, _ in nfc] == list(range(1, 17))
+
+    def test_full_output(self):
+        # The card's preview page shows this same file.
+        assert self.parse(self.level3) == _load("nfl", "standings_expected")["standings"]
+
+    def test_divisions_change_nothing_in_the_conference_tables(self):
+        # Also proves our "games behind" per conference is ESPN's own number for all 32 teams.
+        a = self.parse(self.level3)["standings_groups"]
+        b = self.parse(_load("nfl", "standings_default"))["standings_groups"]
+        extra = ("division", "division_games_behind")
+        for x, y in zip(a, b):
+            assert x["name"] == y["name"]
+            assert [{k: v for k, v in r.items() if k not in extra} for r in x["standings"]] == y["standings"]
+
+    def test_eight_divisions_of_four(self):
+        from collections import Counter
+        rows = [r for g in self.parse(self.level3)["standings_groups"] for r in g["standings"]]
+        count = Counter(r["division"] for r in rows)
+        assert len(count) == 8 and set(count.values()) == {4}
+        east = [(r["team_abbrev"], r["division_games_behind"]) for r in rows if r["division"] == "AFC East"]
+        assert east == [("BUF", "-"), ("NE", "4.5"), ("NYJ", "7.5"), ("MIA", "11.5")]
+
+    @pytest.mark.parametrize("seed", [None, "0"])
+    def test_without_seeds_win_percentage_then_point_difference(self, seed):
+        afc, nfc = self._places(self.parse(self._set_seeds(self.level3, seed)))
+        # CIN and KC are both 9-5 (+61, +99); NE and CLE both 8-6 (+8, -12)
+        assert [t for _, t in afc[:8]] == ["BUF", "DEN", "JAX", "KC", "CIN", "PIT", "NE", "CLE"]
+        assert [t for _, t in nfc[:5]] == ["SF", "CHI", "DET", "MIN", "SEA"]
+        assert [r for r, _ in afc] == list(range(1, 17))
+
+    def test_seed_zero_is_not_shown(self):
+        groups = self.parse(self._set_seeds(self.level3, "0"))["standings_groups"]
+        assert all("playoff_seed" not in r for g in groups for r in g["standings"])
+
+    def test_attributes_fit_the_recorder(self, tmp_path):
+        # Home Assistant does not store more than 16384 bytes; leave room for name and icon.
+        attrs = {**self.parse(self.level3), "competition_code": "nfl", "sport": "nfl"}
+        size = len(json.dumps(attrs, separators=(",", ":"), ensure_ascii=False).encode())
+        assert size < 15000
+
+
+class TestListInTheWrongOrder:
+    """The class of fault: ESPN's list order must never become the place."""
+
+    def _data(self, uid, rows):
+        return {"uid": uid, "children": [{"name": "Conf", "standings": {"entries": [
+            {"team": {"id": n, "displayName": n, "abbreviation": n},
+             "stats": [{"name": k, "displayValue": v} for k, v in stats.items()]}
+            for n, stats in rows]}}]}
+
+    def _order(self, uid, rows):
+        from custom_components.sports_live.parsers.standings import process_standings
+        table = process_standings(self._data(uid, rows))["standings_groups"][0]["standings"]
+        return [(r["rank"], r["team_abbrev"]) for r in table]
+
+    @pytest.mark.parametrize("uid", ["s:20~l:28", "s:40~l:46", "s:70~l:90", "s:1~l:10"])
+    def test_us_leagues_follow_the_seed(self, uid):
+        rows = [("C", {"playoffSeed": "3"}), ("A", {"playoffSeed": "1"}), ("B", {"playoffSeed": "2"})]
+        assert self._order(uid, rows) == [(1, "A"), (2, "B"), (3, "C")]
+
+    def test_hockey_without_seeds_uses_points(self):
+        rows = [("A", {"playoffSeed": "0", "wins": "10", "losses": "2", "points": "20"}),
+                ("B", {"playoffSeed": "0", "wins": "9", "losses": "9", "points": "22"})]
+        assert self._order("s:70~l:90", rows) == [(1, "B"), (2, "A")]
+
+    def test_first_day_of_the_season_is_by_name(self):
+        rows = [(n, {"winPercent": ".000", "wins": "0", "losses": "0"}) for n in ("C", "A", "B")]
+        assert self._order("s:20~l:28", rows) == [(1, "A"), (2, "B"), (3, "C")]
+
+    @pytest.mark.parametrize("uid", ["s:600~l:770", "s:300~l:1"])
+    def test_soccer_and_rugby_stay_as_espn_sends_them(self, uid):
+        rows = [("C", {"playoffSeed": "3", "winPercent": ".1"}), ("A", {"playoffSeed": "1", "winPercent": ".9"})]
+        assert self._order(uid, rows) == [(1, "C"), (2, "A")]
+
+
+class TestNFLPlayoffPicture:
+    def setup_method(self):
+        from datetime import datetime, timezone
+        from custom_components.sports_live.parsers.standings import process_playoff_picture
+        self.now = datetime(2026, 12, 26, 12, 0, tzinfo=timezone.utc)
+        self.data = _load("nfl", "standings_level3")
+        self.picture = lambda rounds=None, now=None: process_playoff_picture(self.data, rounds, now or self.now)
+
+    def test_full_output(self):
+        assert self.picture() == _load("nfl", "standings_expected")["playoff_picture"]
+
+    def test_games_and_hunt(self):
+        nfc = self.picture()["conferences"][1]
+        assert nfc["bye"]["abbrev"] == "SF"
+        assert [(g["away"]["seed"], g["home"]["seed"]) for g in nfc["games"]] == [(7, 2), (6, 3), (5, 4)]
+        assert [t["abbrev"] for t in nfc["hunt"]] == ["LAR", "GB", "WSH"]  # six others are out
+
+    def test_letter_without_espns_words_is_left_out(self):
+        entry = self.data["children"][0]["children"][0]["standings"]["entries"][0]  # Buffalo
+        clinch = next(s for s in entry["stats"] if s["name"] == "clincher")
+        clinch["displayValue"], clinch["description"] = "?", ""
+        assert "clinch" not in self.picture()["conferences"][0]["bye"]
+
+    def test_real_game_takes_over_but_a_placeholder_does_not(self):
+        tie = lambda a, b: [{"name": "x", "ties": [{"team_a": {"name": a}, "team_b": {"name": b}}]}]
+        assert self.picture(tie("AFC Champion", "NFC Champion"))
+        assert self.picture(tie("Denver Broncos", "New England Patriots")) == {}
+
+    def test_nothing_without_seeds_or_after_the_season(self):
+        from datetime import datetime, timezone
+        assert self.picture(now=datetime(2027, 3, 1, tzinfo=timezone.utc)) == {}
+        for conf in self.data["children"]:
+            for div in conf["children"]:
+                for e in div["standings"]["entries"]:
+                    e["stats"] = [s for s in e["stats"] if s["name"] != "playoffSeed"]
+        assert self.picture() == {}
+
+
 class TestScoreboardYearUrls:
     """ESPN rejects dates=START-END with HTTP 400 for every sport; query per year."""
 
@@ -757,6 +897,275 @@ class TestStaleStandings:
         fake = SimpleNamespace(_competition="270559", _profile=get_profile("rugby"), _fetch=fetch)
         out = asyncio.run(c.SportsLiveCoordinator._fetch_standings(fake))
         assert out is fresh and any("season=" in u for u in calls)
+
+
+    def test_nfl_in_january_keeps_this_seasons_table_with_one_request(self, monkeypatch):
+        # NFL season "2026" runs into 2027: that is not an old table, and 2027's is still empty.
+        import asyncio
+        from datetime import datetime
+        from types import SimpleNamespace
+        from custom_components.sports_live.sports import get_profile
+        c = self._load_coordinator()
+        monkeypatch.setattr(c, "datetime", SimpleNamespace(now=lambda: datetime(2027, 1, 3)))
+        data, calls = _load("nfl", "standings_level3"), []
+        async def fetch(url):
+            calls.append(url)
+            return data
+        fake = SimpleNamespace(_competition="nfl", _profile=get_profile("nfl"), _fetch=fetch)
+        assert asyncio.run(c.SportsLiveCoordinator._fetch_standings(fake)) is data
+        assert len(calls) == 1 and calls[0].endswith("/nfl/standings?level=3")
+
+
+class TestNFLMistakes:
+    """Each of these was wrong on the cards. Real answers of 26 Dec 2026 unless the test says otherwise."""
+
+    def _games(self, data, zone="Europe/Amsterdam", **kw):
+        from custom_components.sports_live.parsers.scoreboard import process_scoreboard
+        hass = _mock_hass()
+        hass.config.time_zone = zone
+        return {m["event_id"]: m for m in process_scoreboard(data, hass, sport="nfl", **kw)["matches"]}
+
+    def test_streak_after_a_tie(self):
+        from custom_components.sports_live.parsers.standings import process_standings
+        groups = process_standings(_load("nfl", "standings_level3"))["standings_groups"]
+        rows = {r["team_abbrev"]: r for g in groups for r in g["standings"]}
+        assert (rows["PIT"]["overall_record"], rows["PIT"]["streak"]) == ("8-5-1", "T")
+        assert (rows["BAL"]["overall_record"], rows["BAL"]["streak"]) == ("4-9-1", "T")
+        assert (rows["NYG"]["overall_record"], rows["NYG"]["streak"]) == ("8-5-1", "W1")
+        assert (rows["WSH"]["overall_record"], rows["WSH"]["streak"]) == ("6-7-1", "L1")
+
+    def test_season_name_does_not_jump_at_new_year(self, monkeypatch):
+        from datetime import datetime
+        from types import SimpleNamespace
+        from custom_components.sports_live.parsers import standings
+        monkeypatch.setattr(standings, "datetime", SimpleNamespace(now=lambda *a: datetime(2027, 1, 3)))
+        data = _load("nfl", "standings_level3")
+        data["seasons"].insert(0, {"year": 2027, "displayName": "2027", "startDate": "2027-08-05T07:00Z"})
+        assert standings.process_standings(data)["season"] == "2026"
+
+    def test_week_number(self):
+        games = self._games(_load("nfl", "scoreboard_week16"))
+        assert len(games) == 5
+        assert {(m["week"], m["season_type"]) for m in games.values()} == {(16, 2)}
+        assert all("round" not in m for m in games.values())
+
+    def test_playoff_round(self):
+        # Built from a real week 16 game: there is no answer of a coming playoff game yet.
+        data = _load("nfl", "scoreboard_week16")
+        event = data["events"][0]
+        event["season"]["type"], event["week"] = 3, {"number": 1}
+        event["competitions"][0]["notes"] = [{"headline": "AFC Wild Card Playoffs"}]
+        assert self._games(data)[event["id"]]["round"] == "AFC Wild Card Playoffs"
+
+    def test_new_fields_reach_the_cards(self):
+        # sensor.py drops every match field that is not on its list.
+        import re
+        source = (Path(__file__).parent.parent / "custom_components/sports_live/sensor.py").read_text()
+        fields = re.search(r"_MATCH_STORAGE_FIELDS[^\n]*\{(.*?)\}", source, re.S).group(1)
+        assert all(f'"{name}"' in fields for name in ("week", "season_type", "round"))
+
+    def test_other_sports_get_no_nfl_fields(self):
+        from custom_components.sports_live.parsers.scoreboard import process_scoreboard
+        for m in process_scoreboard(_load("soccer", "scoreboard"), _mock_hass())["matches"]:
+            assert not {"week", "season_type", "round"} & set(m)
+
+    def test_kick_off_in_home_assistants_zone(self):
+        data = _load("nfl", "scoreboard_week16")
+        assert self._games(data)["401873147"]["date"] == "27/12/2026 02:00"
+        assert self._games(data, "America/New_York")["401873147"]["date"] == "26/12/2026 20:00"
+
+    @pytest.mark.parametrize("zone", ["Europe/Amsterdam", "America/Los_Angeles"])
+    def test_no_false_time_while_the_kick_off_is_open(self, zone):
+        # Shape only: ESPN fills in midnight in New York and says timeValid false.
+        data = _load("nfl", "scoreboard_week16")
+        event = data["events"][0]
+        event["date"] = "2027-01-10T05:00Z"
+        event["competitions"][0]["timeValid"] = False
+        assert self._games(data, zone)[event["id"]]["date"] == "10/01/2027"
+
+    def test_team_schedule_shape_keeps_its_games(self):
+        # Shape as TestSeasonStatus notes it (no status on the event); not a saved real answer.
+        data = _load("nfl", "scoreboard_week16")
+        for event in data["events"]:
+            comp = event["competitions"][0]
+            comp["status"] = event.pop("status")
+            for c in comp["competitors"]:
+                c["score"] = {"value": float(c["score"]), "displayValue": c["score"]}
+        games = self._games(data)
+        assert sorted(m["state"] for m in games.values()) == ["in", "post", "pre", "pre", "pre"]
+        assert all(isinstance(m["home_score"], str) for m in games.values())
+
+    def test_bracket_text(self):
+        from custom_components.sports_live.season import bracket_state
+        rounds = [{"name": "Super Bowl LXI", "size": 1}]
+        assert bracket_state(rounds, "nfl") == "Super Bowl LXI"
+        assert bracket_state([{"name": "Semifinals", "size": 2}], "soccer") == "Semifinals (2 teams)"
+        assert bracket_state([], "nfl") == bracket_state([], "soccer") == "Bracket unavailable"
+
+
+class TestNFLPlayers:
+    TEAMS = {"25": {"team": "San Francisco 49ers", "abbrev": "SF"}, "2": {"team": "Buffalo Bills", "abbrev": "BUF"}}
+
+    def test_leaders_top_three_of_six(self):
+        from custom_components.sports_live.parsers.summary import process_player_leaders
+        out = process_player_leaders(_load("nfl", "leaders"))
+        assert (out["season"], out["season_type"]) == ("2026", 2)
+        assert [c["name"] for c in out["categories"]] == [
+            "passingYards", "passingTouchdowns", "rushingYards", "receivingYards", "sacks", "interceptions"]
+        assert all(len(c["players"]) == 3 for c in out["categories"])
+        top = out["categories"][0]["players"][0]
+        assert (top["name"], top["team"], top["abbrev"], top["value"]) == ("Jordan Love", "Packers", "GB", 4147)
+
+    def test_half_sacks_are_not_rounded(self):
+        # ESPN's own text says "14" and "12" here.
+        from custom_components.sports_live.parsers.summary import process_player_leaders
+        sacks = process_player_leaders(_load("nfl", "leaders"))["categories"][4]
+        assert [(p["name"], p["value"]) for p in sacks["players"]] == [
+            ("Boye Mafe", 13.5), ("David Bailey", 13), ("Will Anderson Jr.", 12.5)]
+
+    def test_no_leaders_in_preseason_or_from_nothing(self):
+        from custom_components.sports_live.parsers.summary import process_player_leaders
+        data = _load("nfl", "leaders")
+        data["requestedSeason"]["type"]["type"] = 1
+        assert process_player_leaders(data) == process_player_leaders({}) == {}
+
+    def test_favourites_in_order_and_equal_ones_share_a_place(self):
+        from custom_components.sports_live.parsers.summary import mvp_favourites
+        data = _load("nfl", "futures")
+        expected = [("4361741", 1), ("3918298", 2), ("4429795", 3), ("3915511", 3), ("4430878", 3)]
+        assert [(f["id"], f["place"]) for f in mvp_favourites(data)] == expected
+        mvp = next(i for i in data["items"] if i["name"] == "Regular Season MVP")
+        mvp["futures"][0]["books"].reverse()  # the order of the list must not matter
+        assert [f["place"] for f in mvp_favourites(data)] == [1, 2, 3, 3, 3]
+        data["items"].remove(mvp)
+        assert mvp_favourites(data) == mvp_favourites({}) == []
+
+    def test_race_waits_for_every_name(self):
+        from custom_components.sports_live.parsers.summary import process_mvp_race, read_athlete
+        people = {pid: read_athlete(a) for pid, a in _load("nfl", "mvp_athletes").items()}
+        favourites = [{"id": "4361741", "place": 1}, {"id": "3918298", "place": 2}]
+        assert process_mvp_race(favourites, people, self.TEAMS)[0] == {
+            "place": 1, "id": "4361741", "name": "Brock Purdy", "position": "QB",
+            "team": "San Francisco 49ers", "abbrev": "SF"}
+        del people["3918298"]
+        assert process_mvp_race(favourites, people, self.TEAMS) == []
+
+
+class TestNFLPlayersAreFetchedGently:
+    @pytest.fixture(autouse=True)
+    def _coordinator(self, monkeypatch):
+        from datetime import datetime
+        from types import SimpleNamespace
+        from custom_components.sports_live.sports import get_profile
+        self.module = TestStaleStandings()._load_coordinator()  # a fresh copy, so an empty memory
+        self.now = datetime(2027, 1, 3, 12, 0)
+        monkeypatch.setattr(self.module, "datetime", SimpleNamespace(now=lambda: self.now, min=datetime.min))
+        self.answers = {"leaders": _load("nfl", "leaders"), "futures": _load("nfl", "futures"),
+                        "athletes": _load("nfl", "mvp_athletes")}
+        self.calls, self.jobs = [], []
+        self.standings = _load("nfl", "standings_level3")
+
+        async def fetch(url):
+            self.calls.append(url)
+            for word, answer in self.answers.items():
+                if f"/{word}" in url:
+                    if isinstance(answer, Exception):
+                        raise answer
+                    return answer.get(url.rsplit("/", 1)[1], {}) if word == "athletes" else answer
+            raise AssertionError(url)
+
+        self.c = self.module.SportsLiveCoordinator.__new__(self.module.SportsLiveCoordinator)
+        self.c.hass, self.c._competition, self.c._profile = None, "nfl", get_profile("nfl")
+        self.c._fetch = fetch
+        self.c._entry = SimpleNamespace(
+            async_create_background_task=lambda hass, job, name: self.jobs.append(job))
+
+    def _update(self, hours=0):
+        """One update ``hours`` later, with the job beside it finished; returns what is known then."""
+        import asyncio
+        from datetime import timedelta
+        self.now += timedelta(hours=hours)
+        self.c._players(self.standings)
+        while self.jobs:
+            asyncio.run(self.jobs.pop())
+        return self.c._players(self.standings)
+
+    def test_update_does_not_wait_and_the_next_one_has_the_news(self):
+        assert self.c._players(self.standings) == {} and self.calls == []
+        self.jobs.pop().close()
+        self.module._PLAYERS["tried_at"] = None
+        known = self._update()
+        # The card's preview page shows this same file.
+        assert known == _load("nfl", "players_expected")
+
+    def test_four_times_a_day_and_each_name_once(self):
+        self._update()
+        assert len(self.calls) == 7  # leaders, favourites, five names
+        for _ in range(5):
+            self._update(1)
+        assert len(self.calls) == 7
+        self._update(1)
+        assert len(self.calls) == 9  # no name again
+
+    def test_season_2026_is_asked_for_in_january_2027(self):
+        self._update()
+        assert all("/seasons/2026/" in url for url in self.calls if "/seasons/" in url)
+
+    def test_failure_keeps_what_was_known_and_raises_nothing(self):
+        before = self._update()
+        self.answers = {"leaders": {}, "futures": {}}
+        assert self._update(6) == before
+        self.answers = {"leaders": RuntimeError("no")}
+        assert self._update(6) == before
+
+    def test_race_goes_when_the_list_is_gone_and_after_a_day_of_silence(self):
+        self._update()
+        self.answers["futures"] = {}
+        assert "mvp_race" in self._update(6)
+        assert "mvp_race" not in self._update(24)
+        self.answers["futures"] = _load("nfl", "futures")
+        assert "mvp_race" in self._update(6)
+        self.answers["futures"] = {"items": [{"name": "Offensive Player of the Year"}]}
+        known = self._update(6)
+        assert "mvp_race" not in known and "player_leaders" in known
+
+    def test_nothing_for_another_sport(self):
+        from custom_components.sports_live.sports import get_profile
+        self.c._profile, self.c._competition = get_profile("soccer"), "eng.1"
+        assert self.c._players(self.standings) == {} and self.jobs == []
+
+    def test_no_odds_and_no_bookmaker(self):
+        text = json.dumps(self._update()).lower()
+        for word in ("draft", "odds", "-550", "+400", "3000", "provider", "http"):
+            assert word not in text
+
+    def _size(self, **attrs):
+        attrs = {**attrs, "competition_code": "nfl", "sport": "nfl", "ties_count": 13, **self._update()}
+        return len(json.dumps(attrs, separators=(",", ":"), ensure_ascii=False).encode())
+
+    def test_fits_the_recorder_with_the_playoff_picture(self):
+        assert self._size(rounds=[], playoff_picture=_load("nfl", "standings_expected")["playoff_picture"]) < 15000
+
+    def test_fits_the_recorder_after_the_super_bowl(self):
+        # All 13 playoff games, made from a real one: there is no answer of a full January yet.
+        import copy
+        from custom_components.sports_live.parsers.bracket import process_bracket
+        names = (["AFC Wild Card Playoffs", "NFC Wild Card Playoffs"] * 3
+                 + ["AFC Divisional Playoffs", "NFC Divisional Playoffs"] * 2
+                 + ["AFC Championship Game", "NFC Championship Game", "Super Bowl LXI"])
+        game = next(e for e in _load("nfl", "scoreboard_week16")["events"] if e["id"] == "401873140")
+        events = []
+        for i, name in enumerate(names):
+            event = copy.deepcopy(game)
+            event["id"], event["date"] = f"4018740{i:02}", f"2027-01-{10 + i}T18:00Z"
+            comp = event["competitions"][0]
+            comp["notes"] = [{"headline": name}]
+            for c in comp["competitors"]:
+                c["team"]["id"] = f"{c['team']['id']}-{i}"
+            events.append(event)
+        bracket = process_bracket({"events": events})
+        assert bracket["ties_count"] == 13
+        assert self._size(rounds=bracket["rounds"]) < 15500
 
 
 class TestSeasonEventFilter:

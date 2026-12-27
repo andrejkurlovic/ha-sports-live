@@ -15,10 +15,12 @@ based on the entry's sport. League tables (soccer/rugby) return one group;
 US leagues return one group per conference (Eastern/Western, AL/NL, AFC/NFC),
 sometimes with divisions nested a level deeper — handled by walking children
 recursively.
+
+``process_playoff_picture`` reads the same payload for the NFL bracket sensor.
 """
 from __future__ import annotations
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 
 from dateutil import parser as dateutil_parser
 
@@ -75,24 +77,115 @@ def _split_merged_pools(groups: list[dict], empty_names: list[str]) -> list[dict
     return out
 
 
-def _iter_groups(node: dict):
-    """Yield (name, entries, links) for every standings group in the tree.
+def _iter_groups(node: dict, root_links: list | None = None):
+    """Yield (node, entries, links) for every standings group in the tree.
 
     A conference node may hold team entries directly, or nest division
     sub-nodes that hold the entries; recurse so both shapes are flattened
     into one group per table the user would expect to see.
+
+    A node ESPN marks ``isConference`` whose divisions hold the entries (NFL, ``?level=3``)
+    comes out as one conference; each entry then remembers its division in ``_division``.
     """
     children = node.get("children") or []
     standings = node.get("standings") or {}
     entries = standings.get("entries") or []
+    root_links = root_links if root_links is not None else (node.get("links") or [])
 
     if entries:
-        yield (node.get("name", "Standings"), entries, standings.get("links") or [])
+        yield (node, entries, standings.get("links") or [])
         return
 
-    if children:
-        for child in children:
-            yield from _iter_groups(child)
+    if (node.get("isConference") and children
+            and not _SOCCER_RUGBY_UID.match(str(node.get("uid") or ""))):
+        merged = [
+            {**entry, "_division": child.get("name", "")}
+            for child in children
+            for entry in (child.get("standings") or {}).get("entries") or []
+        ]
+        if merged:
+            yield (node, merged, root_links)
+            return
+
+    for child in children:
+        yield from _iter_groups(child, root_links)
+
+
+# ---------------------------------------------------------------------------
+# US leagues: ESPN sends no "rank", and the order of its list is NOT the table
+# (NFL: teams are grouped by clinched / eliminated / undecided).
+# ---------------------------------------------------------------------------
+
+_SOCCER_RUGBY_UID = re.compile(r"s:(600|300)\b")
+_HOCKEY_UID = re.compile(r"s:70\b")
+_FOOTBALL_UID = re.compile(r"s:20\b")
+
+
+def _entry_stats(entry: dict) -> dict:
+    return {s["name"]: s.get("displayValue", "") for s in entry.get("stats", [])}
+
+
+def _num(stats: dict, *names: str) -> float:
+    """First of ``names`` as a number; missing or unreadable counts as 0."""
+    try:
+        return float(_stat(stats, *names, default="0"))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _seed(stats: dict) -> int:
+    return int(_num(stats, "playoffSeed"))
+
+
+def _is_us_table(uid: str, rows: list[dict]) -> bool:
+    """True for a table without ESPN ranks that carries US-league stats. Never soccer or rugby."""
+    if _SOCCER_RUGBY_UID.match(uid) or any("rank" in s for s in rows):
+        return False
+    return any("playoffSeed" in s or "winPercent" in s for s in rows)
+
+
+def _seeds_usable(rows: list[dict]) -> bool:
+    """Every team has its own place. Early in the season ESPN sends none, or 0 for everybody."""
+    seeds = [_seed(s) for s in rows]
+    return bool(seeds) and min(seeds) >= 1 and len(set(seeds)) == len(seeds)
+
+
+def _win_pct(stats: dict) -> float:
+    wins, losses, ties = _num(stats, "wins"), _num(stats, "losses"), _num(stats, "ties")
+    played = wins + losses + ties
+    return (wins + ties / 2) / played if played else 0.0
+
+
+def _in_table_order(entries: list[dict], uid: str) -> list[dict]:
+    """US-league entries, best first.
+
+    ESPN's ``playoffSeed`` is the official place, with the league's own tie-breakers. Without
+    usable seeds: win percentage (hockey: points), then point difference, then points scored,
+    then the team's name. That is a stand-in, not the league's head-to-head rules.
+    """
+    rows = [_entry_stats(e) for e in entries]
+    if _seeds_usable(rows):
+        return [e for _, e in sorted(zip(map(_seed, rows), entries), key=lambda x: x[0])]
+
+    hockey = bool(_HOCKEY_UID.match(uid))
+
+    def key(pair):
+        entry, stats = pair
+        return (
+            -(_num(stats, "points") if hockey else _win_pct(stats)),
+            -_num(stats, "pointDifferential", "pointsDifference", "pointsDiff"),
+            -_num(stats, "pointsFor"),
+            (entry.get("team") or {}).get("displayName") or "",
+        )
+
+    return [e for e, _ in sorted(zip(entries, rows), key=key)]
+
+
+def _games_behind(leader: dict, stats: dict) -> str:
+    """Games behind ``leader``, written the way ESPN does ("-", "2", "3.5")."""
+    gap = ((_num(leader, "wins") - _num(stats, "wins"))
+           + (_num(stats, "losses") - _num(leader, "losses"))) / 2
+    return f"{gap:g}" if gap > 0 else "-"
 
 
 def process_standings(data: dict) -> dict:
@@ -111,18 +204,29 @@ def process_standings(data: dict) -> dict:
     try:
         standings_list = []
 
-        for name, entries, links in _iter_groups(data):
+        uid = str(data.get("uid") or "")
+        nfl = bool(_FOOTBALL_UID.match(uid))
+
+        for node, entries, links in _iter_groups(data):
+            name = node.get("name", "Standings")
             standings = []
+            us_table = _is_us_table(uid, [_entry_stats(e) for e in entries])
+            if us_table:
+                entries = _in_table_order(entries, uid)
+                leader = _entry_stats(entries[0])
             for index, entry in enumerate(entries, start=1):
                 team = entry.get("team", {})
                 logos = [l for l in (team.get("logos", []) or []) if l]
-                stats = {s["name"]: s.get("displayValue", "") for s in entry.get("stats", [])}
+                stats = _entry_stats(entry)
 
-                rank = int(float(stats.get("rank", index))) if "rank" in stats else (
-                    entry.get("note", {}).get("rank", index)
-                )
+                if us_table:
+                    rank = index
+                else:
+                    rank = int(float(stats.get("rank", index))) if "rank" in stats else (
+                        entry.get("note", {}).get("rank", index)
+                    )
 
-                standings.append({
+                row = {
                     "rank": rank,
                     "team_id": team.get("id"),
                     "team_name": team.get("displayName"),
@@ -148,7 +252,21 @@ def process_standings(data: dict) -> dict:
                     "division_record": _stat(stats, "divisionRecord"),
                     "ot_losses": _stat(stats, "otLosses", "OTLosses", "overtimeLosses"),
                     "overall_record": _stat(stats, "overall", default=""),
-                })
+                }
+                if us_table:
+                    # 32 teams: leave out what this league does not have (16 KB recorder cap).
+                    row = {k: v for k, v in row.items() if v not in ("N/A", "")}
+                    if not _seed(stats):
+                        row.pop("playoff_seed", None)  # "0" = ESPN has not placed the teams yet
+                    if nfl and row.get("streak") == "-" and _num(stats, "ties"):
+                        row["streak"] = "T"  # ESPN's streak of 0 after a game: the last one was a tie
+                    if entry.get("_division"):
+                        # ESPN counts games behind inside the division here; keep that number
+                        # for the division table and count again for the conference table.
+                        row["division"] = entry["_division"]
+                        row["division_games_behind"] = row.get("games_behind", "-")
+                        row["games_behind"] = _games_behind(leader, stats)
+                standings.append(row)
 
             standings_list.append({
                 "name": name,
@@ -161,6 +279,9 @@ def process_standings(data: dict) -> dict:
         # Determine current season dynamically — no hardcoded year
         seasons_data = data.get("seasons", [])
         current_year = datetime.now().year
+        if nfl:
+            # The 2026 season is played until February 2027: use the year ESPN says these tables are.
+            current_year = (data.get("season") or {}).get("year") or current_year
         current_season = (
             next((s for s in seasons_data if s.get("year") == current_year), None)
             or next((s for s in seasons_data if s.get("year") == current_year - 1), None)
@@ -177,6 +298,89 @@ def process_standings(data: dict) -> dict:
     except Exception:
         _LOGGER.exception("Error in process_standings")
         return {"season": "N/A", "season_start": None, "season_end": None, "standings_groups": []}
+
+
+def process_playoff_picture(data: dict, rounds: list | None = None,
+                            now: datetime | None = None) -> dict:
+    """NFL playoffs "if the season ended today", from the same standings payload.
+
+    Returns {} when there is nothing honest to show: ESPN has not placed the teams yet, nobody
+    has played, the season is over, or ``rounds`` (the real bracket) has a game with a real team.
+
+        {"conferences": [{"name", "abbrev",
+                          "bye": team,                       # place 1, week off
+                          "games": [{"home": team, "away": team}, ...],   # 2v7, 3v6, 4v5
+                          "hunt": [team, ...]}]}             # below 7, not eliminated
+        team = {"seed", "name", "abbrev", "logo", "record", "clinch", "clinch_text"}
+
+    ``clinch_text`` is ESPN's own explanation of the letter; an unexplained letter stays out.
+    """
+    try:
+        if _season_over(data, now or datetime.now(timezone.utc)):
+            return {}
+
+        conferences, clubs = [], set()
+        for node, entries, _links in _iter_groups(data):
+            rows = [_entry_stats(e) for e in entries]
+            if len(rows) < 7 or not _seeds_usable(rows) or not any(_num(s, "wins") for s in rows):
+                return {}
+            clubs.update((e.get("team") or {}).get("displayName") for e in entries)
+            teams = [_picture_team(e) for e in _in_table_order(entries, "")]
+            seven, rest = teams[:7], teams[7:]
+            conferences.append({
+                "name": node.get("name", ""),
+                "abbrev": node.get("abbreviation", ""),
+                "bye": seven[0],
+                "games": [{"home": seven[h], "away": seven[a]} for h, a in ((1, 6), (2, 5), (3, 4))],
+                "hunt": [t for t in rest if "eliminated" not in t.get("clinch_text", "").lower()],
+            })
+
+        for r in rounds or []:
+            for tie in r.get("ties", []):
+                if {(tie.get(side) or {}).get("name") for side in ("team_a", "team_b")} & clubs:
+                    return {}
+        return {"conferences": conferences} if conferences else {}
+
+    except Exception:
+        _LOGGER.exception("Error in process_playoff_picture")
+        return {}
+
+
+def _picture_team(entry: dict) -> dict:
+    team = entry.get("team") or {}
+    stats = _entry_stats(entry)
+    logos = [l for l in (team.get("logos") or []) if l]
+    out = {
+        "seed": _seed(stats),
+        "name": team.get("shortDisplayName") or team.get("displayName", ""),
+        "abbrev": team.get("abbreviation", ""),
+        "logo": logos[0].get("href", "") if logos else "",
+        "record": _stat(stats, "overall", default=""),
+    }
+    clinch = next((s for s in entry.get("stats", []) if s.get("name") == "clincher"), None) or {}
+    if clinch.get("displayValue") and clinch.get("description"):
+        out["clinch"] = clinch["displayValue"]
+        out["clinch_text"] = clinch["description"]
+    return out
+
+
+def teams_by_id(data: dict) -> dict:
+    """{team id: {"team": full name, "abbrev": letters}} for every team in a standings payload."""
+    return {
+        str(team.get("id")): {"team": team.get("displayName", ""), "abbrev": team.get("abbreviation", "")}
+        for _node, entries, _links in _iter_groups(data or {})
+        for team in (entry.get("team") or {} for entry in entries)
+    }
+
+
+def _season_over(data: dict, now: datetime) -> bool:
+    """True after the last day (Super Bowl week) of the season these standings belong to."""
+    year = (data.get("season") or {}).get("year")
+    season = next((s for s in data.get("seasons") or [] if s.get("year") == year), None) or {}
+    try:
+        return now > dateutil_parser.isoparse(season["endDate"])
+    except (KeyError, ValueError, TypeError):
+        return False
 
 
 def _parse_date(date_str: str | None) -> str | None:

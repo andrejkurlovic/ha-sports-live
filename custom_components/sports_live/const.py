@@ -62,3 +62,6 @@ SENSOR_SCHEDULE_ALL = "schedule_all"
 SENSOR_NEWS = "news"
 SENSOR_BRACKET = "bracket"
 SENSOR_ALL_TODAY = "all_today"
+
+# Key in the coordinator's data for the NFL player leaders and the MVP race
+DATA_PLAYERS = "players"

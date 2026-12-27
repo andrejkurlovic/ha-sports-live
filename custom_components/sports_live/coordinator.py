@@ -19,8 +19,10 @@ from .const import (
     CONF_TEAM_IDS, CONF_TEAM_NAMES, CONF_ENABLED_SENSORS,
     MODE_HUB, MODE_COMPETITION, MODE_TEAM, MODE_MULTI_TEAM, MODE_ALL_TODAY, MODE_NEWS, MODE_MANUAL_TEAM,
     SENSOR_STANDINGS, SENSOR_MATCHES, SENSOR_NEXT_MATCH, SENSOR_SCHEDULE,
-    SENSOR_SCHEDULE_ALL, SENSOR_NEWS, SENSOR_BRACKET, SENSOR_ALL_TODAY,
+    SENSOR_SCHEDULE_ALL, SENSOR_NEWS, SENSOR_BRACKET, SENSOR_ALL_TODAY, DATA_PLAYERS,
 )
+from .parsers.standings import teams_by_id
+from .parsers.summary import mvp_favourites, process_mvp_race, process_player_leaders, read_athlete
 from .sports import get_profile
 
 _ESPN_HEADERS = {"Accept-Language": "en"}
@@ -31,9 +33,20 @@ _TIMEOUT = aiohttp.ClientTimeout(total=15)
 _SEASON_DATES_CACHE: dict[tuple, tuple] = {}
 _WARNED_URLS: set[str] = set()
 
+# NFL player leaders and MVP race: asked for four times a day, shared by all coordinators.
+_PLAYERS_EVERY = timedelta(hours=6)
+_MVP_KEEP = timedelta(hours=24)   # how long the last known race stays when ESPN does not answer
+_PLAYERS: dict = {"tried_at": None, "mvp_at": None, "data": {}, "athletes": {}}
+_LEADERS_URL = "https://site.api.espn.com/apis/site/v3/sports/football/nfl/leaders?limit=5"
+_NFL_SEASON_URL = "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons"
+
 
 def standings_is_stale(data: dict, now_year: int) -> bool:
-    """True when ESPN's *default* standings belong to an old season (e.g. Top 14 → 2022-23)."""
+    """True when ESPN's *default* standings belong to an old season (e.g. Top 14 → 2022-23).
+
+    The NFL answer (conferences with divisions inside) carries no label here and is never stale:
+    its season "2026" runs into 2027, and asking for 2027 in January would give an empty table.
+    """
     try:
         st = ((data.get("children") or [{}])[0]).get("standings") or {}
         label = str(st.get("seasonDisplayName") or st.get("season") or "")
@@ -90,8 +103,13 @@ class SportsLiveCoordinator(DataUpdateCoordinator):
                 scoreboard_url = self._profile.scoreboard_url(self._competition, start, end)
                 result[SENSOR_MATCHES] = await self._fetch_scoreboard(scoreboard_url)
 
-                if SENSOR_STANDINGS in enabled and self._profile.capabilities.supports_standings:
+                # The NFL bracket shows the playoff picture until January; that comes from the standings.
+                picture = SENSOR_BRACKET in enabled and self._profile.sport_id == "nfl"
+                if ((SENSOR_STANDINGS in enabled or picture)
+                        and self._profile.capabilities.supports_standings):
                     result[SENSOR_STANDINGS] = await self._fetch_standings()
+                if picture:
+                    result[DATA_PLAYERS] = self._players(result.get(SENSOR_STANDINGS))
 
                 if SENSOR_NEWS in enabled and self._profile._news_url_tmpl:
                     result[SENSOR_NEWS] = await self._fetch(
@@ -125,6 +143,7 @@ class SportsLiveCoordinator(DataUpdateCoordinator):
 
                 if self._profile.capabilities.supports_standings:
                     result[SENSOR_STANDINGS] = await self._fetch_standings()
+                result[DATA_PLAYERS] = self._players(result.get(SENSOR_STANDINGS))
 
                 if (self._profile.capabilities.supports_news
                         and self._profile._news_url_tmpl):
@@ -301,6 +320,66 @@ class SportsLiveCoordinator(DataUpdateCoordinator):
         s = (self._season_start or datetime.now() - timedelta(days=240)).strftime("%Y%m%d")
         e = (self._season_end or datetime.now() + timedelta(days=240)).strftime("%Y%m%d")
         return s, e
+
+    def _players(self, standings: dict | None) -> dict:
+        """What is known now of the NFL leaders and MVP race.
+
+        Asking ESPN happens beside the normal update, so a slow or failing answer cannot hold up
+        or break the tables and matches; the news is shown from the next update on.
+        """
+        if self._profile.sport_id != "nfl" or self._competition != "nfl":
+            return {}
+        now = datetime.now()
+        tried_at = _PLAYERS["tried_at"]
+        if tried_at is None or now - tried_at >= _PLAYERS_EVERY:
+            _PLAYERS["tried_at"] = now
+            self._entry.async_create_background_task(
+                self.hass, self._update_players(standings or {}), "sports_live_nfl_players"
+            )
+        return dict(_PLAYERS["data"])
+
+    async def _update_players(self, standings: dict) -> None:
+        shown = _PLAYERS["data"]
+        try:
+            raw = await self._fetch(_LEADERS_URL)
+            if raw:
+                leaders = process_player_leaders(raw)
+                if leaders:
+                    shown["player_leaders"] = leaders
+                else:
+                    shown.pop("player_leaders", None)
+
+            race = await self._fetch_mvp_race(standings)
+            if race:
+                shown["mvp_race"] = race
+                _PLAYERS["mvp_at"] = datetime.now()
+            elif race is not None or datetime.now() - (_PLAYERS["mvp_at"] or datetime.min) > _MVP_KEEP:
+                shown.pop("mvp_race", None)
+        except asyncio.CancelledError:
+            _PLAYERS["tried_at"] = None  # stopped by a reload: ask again after it
+            raise
+        except Exception as exc:  # extra information only: never more than a line in the log
+            _LOGGER.warning("Could not update the NFL leaders and MVP race: %s", exc)
+
+    async def _fetch_mvp_race(self, standings: dict) -> list | None:
+        """The race; [] when ESPN has no such list; None when it could not be asked in full."""
+        # The season ESPN is in, not the calendar year: season 2026 runs until February 2027.
+        year = (standings.get("season") or {}).get("year")
+        if not year:
+            return None
+        futures = await self._fetch(f"{_NFL_SEASON_URL}/{year}/futures?limit=100")
+        if not futures:
+            return None
+        favourites = mvp_favourites(futures)
+        known = _PLAYERS["athletes"].setdefault(year, {})
+        for favourite in favourites:
+            pid = favourite["id"]
+            if pid not in known:
+                person = read_athlete(await self._fetch(f"{_NFL_SEASON_URL}/{year}/athletes/{pid}"))
+                if person:
+                    known[pid] = person
+        race = process_mvp_race(favourites, known, teams_by_id(standings))
+        return None if favourites and not race else race
 
     async def fetch_summary(self, event_id: str) -> dict:
         """One-off summary fetch for a specific event (used by next_match enrichment)."""

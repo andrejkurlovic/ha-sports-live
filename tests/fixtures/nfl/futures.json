@@ -1,0 +1,116 @@
+{
+  "items": [
+    {
+      "id": 1208,
+      "name": "Regular Season MVP",
+      "futures": [
+        {
+          "provider": {
+            "id": "100",
+            "name": "DraftKings"
+          },
+          "books": [
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4361741?lang=en&region=us"
+              },
+              "value": "-550"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3918298?lang=en&region=us"
+              },
+              "value": "+400"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4429795?lang=en&region=us"
+              },
+              "value": "+3000"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3915511?lang=en&region=us"
+              },
+              "value": "+3000"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4430878?lang=en&region=us"
+              },
+              "value": "+3000"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4431611?lang=en&region=us"
+              },
+              "value": "+6000"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3046779?lang=en&region=us"
+              },
+              "value": "+25000"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1209,
+      "name": "Offensive Player of the Year",
+      "futures": [
+        {
+          "provider": {
+            "id": "100",
+            "name": "DraftKings"
+          },
+          "books": [
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4430878?lang=en&region=us"
+              },
+              "value": "-115"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4429795?lang=en&region=us"
+              },
+              "value": "-105"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3918298?lang=en&region=us"
+              },
+              "value": "+10000"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4241416?lang=en&region=us"
+              },
+              "value": "+10000"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4361741?lang=en&region=us"
+              },
+              "value": "+10000"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4567048?lang=en&region=us"
+              },
+              "value": "+15000"
+            },
+            {
+              "athlete": {
+                "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4362628?lang=en&region=us"
+              },
+              "value": "+20000"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{"player_leaders":{"season":"2026","season_type":2,"categories":[
+{"name":"passingYards","players":[{"id":"4036378","name":"Jordan Love","team":"Packers","abbrev":"GB","value":4147},{"id":"3915511","name":"Joe Burrow","team":"Bengals","abbrev":"CIN","value":4016},{"id":"14880","name":"Kirk Cousins","team":"Vikings","abbrev":"MIN","value":3878}]},
+{"name":"passingTouchdowns","players":[{"id":"3915511","name":"Joe Burrow","team":"Bengals","abbrev":"CIN","value":32},{"id":"4361741","name":"Brock Purdy","team":"49ers","abbrev":"SF","value":32},{"id":"4036378","name":"Jordan Love","team":"Packers","abbrev":"GB","value":31}]},
+{"name":"rushingYards","players":[{"id":"4379399","name":"James Cook III","team":"Bills","abbrev":"BUF","value":1497},{"id":"4429795","name":"Jahmyr Gibbs","team":"Lions","abbrev":"DET","value":1470},{"id":"4241416","name":"Chuba Hubbard","team":"Panthers","abbrev":"CAR","value":1354}]},
+{"name":"receivingYards","players":[{"id":"4430878","name":"Jaxon Smith-Njigba","team":"Seahawks","abbrev":"SEA","value":1734},{"id":"4241389","name":"CeeDee Lamb","team":"Cowboys","abbrev":"DAL","value":1362},{"id":"4362628","name":"Ja'Marr Chase","team":"Bengals","abbrev":"CIN","value":1297}]},
+{"name":"sacks","players":[{"id":"4240754","name":"Boye Mafe","team":"Bengals","abbrev":"CIN","value":13.5},{"id":"4685248","name":"David Bailey","team":"Jets","abbrev":"NYJ","value":13},{"id":"4685724","name":"Will Anderson Jr.","team":"Texans","abbrev":"HOU","value":12.5}]},
+{"name":"interceptions","players":[{"id":"4241470","name":"Xavier McKinney","team":"Packers","abbrev":"GB","value":8},{"id":"3043107","name":"Alex Anzalone","team":"Buccaneers","abbrev":"TB","value":5},{"id":"4036134","name":"Amani Hooker","team":"Bills","abbrev":"BUF","value":5}]}]},
+"mvp_race":[
+{"id":"4361741","place":1,"name":"Brock Purdy","position":"QB","team":"San Francisco 49ers","abbrev":"SF"},
+{"id":"3918298","place":2,"name":"Josh Allen","position":"QB","team":"Buffalo Bills","abbrev":"BUF"},
+{"id":"4429795","place":3,"name":"Jahmyr Gibbs","position":"RB","team":"Detroit Lions","abbrev":"DET"},
+{"id":"3915511","place":3,"name":"Joe Burrow","position":"QB","team":"Cincinnati Bengals","abbrev":"CIN"},
+{"id":"4430878","place":3,"name":"Jaxon Smith-Njigba","position":"WR","team":"Seattle Seahawks","abbrev":"SEA"}]}

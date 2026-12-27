@@ -88,6 +88,16 @@ def filter_events_to_season(raw: dict, season_start, season_end) -> dict:
     return out
 
 
+def bracket_state(rounds: list, sport: str) -> str:
+    """Text of the bracket sensor: the newest round."""
+    if not rounds:
+        return "Bracket unavailable"
+    last = rounds[-1]
+    if sport == "nfl":
+        return last.get("name")  # "size" counts games, so "Super Bowl (1 teams)" was wrong
+    return f"{last.get('name')} ({last.get('size')} teams)"
+
+
 def drop_placeholder_rounds(rounds: list) -> list:
     """Remove ties where both sides are still "TBD" (e.g. a future Super Bowl) and any round left empty."""
     out = []

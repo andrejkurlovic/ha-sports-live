@@ -23,8 +23,11 @@ def process_scoreboard(data: dict, hass, *, team_name: str | None = None,
                        next_match_only: bool = False,
                        start_date: str | None = None,
                        end_date: str | None = None,
-                       recent_match_hours: int = 24) -> dict:
+                       recent_match_hours: int = 24,
+                       sport: str | None = None) -> dict:
     """Parse ESPN scoreboard payload into normalised match dicts.
+
+    ``sport="nfl"`` adds the NFL's own fields (see ``_nfl_fields``); others are unaffected.
 
     Returns:
         {
@@ -54,9 +57,13 @@ def process_scoreboard(data: dict, hass, *, team_name: str | None = None,
             if end_dt and match_dt and match_dt > end_dt:
                 continue
 
+            if sport == "nfl":
+                raw = _nfl_event(raw)
             parsed = _parse_event(raw, hass)
             if parsed is None:
                 continue
+            if sport == "nfl":
+                parsed.update(_nfl_fields(raw))
 
             # ESPN leaves ghost duplicates ("scheduled" long after kick-off, usually next to
             # the real finished fixture under a variant team name). Never show them.
@@ -196,7 +203,7 @@ def _parse_event(raw: dict, hass) -> dict | None:
             if leagues:
                 league_name = leagues[0].get("name", "N/A")
 
-        details_raw = comp.get("details", [])
+        details_raw = comp.get("details") or []
         match_details = _get_details(details_raw)
 
         # ESPN's displayClock for rugby is always stuck at "1'" regardless of
@@ -314,6 +321,45 @@ def _parse_event(raw: dict, hass) -> dict | None:
     except Exception:
         _LOGGER.exception("Error parsing event %s", raw.get("id"))
         return None
+
+
+def _nfl_event(raw: dict) -> dict:
+    """An NFL event in the scoreboard's shape.
+
+    ESPN's team schedule puts the status inside the competition and the score in an object;
+    read as it is, every game had state "N/A" and was dropped from the Full Schedule sensor.
+    """
+    comps = raw.get("competitions") or []
+    if not comps:
+        return raw
+    comp = dict(comps[0])
+    comp["competitors"] = [
+        {**c, "score": c["score"].get("displayValue", "N/A")} if isinstance(c.get("score"), dict) else c
+        for c in comp.get("competitors") or []
+    ]
+    return {**raw, "status": raw.get("status") or comp.get("status") or {},
+            "competitions": [comp, *comps[1:]]}
+
+
+def _nfl_fields(raw: dict) -> dict:
+    """Week number, part of the season (1 pre, 2 regular, 3 playoffs) and playoff round.
+
+    A game without a kick-off time yet gets a date only: ESPN fills in midnight in New York.
+    """
+    comp = (raw.get("competitions") or [{}])[0]
+    out = {
+        "week": (raw.get("week") or {}).get("number"),
+        "season_type": ((raw.get("season") or {}).get("type")
+                        or (raw.get("seasonType") or {}).get("type")),
+    }
+    notes = comp.get("notes") or []
+    if out["season_type"] == 3 and notes:
+        out["round"] = notes[0].get("headline") or notes[0].get("text") or ""
+    out = {k: v for k, v in out.items() if v}
+    kickoff = _parse_iso_utc(raw.get("date", ""))
+    if kickoff and comp.get("timeValid", raw.get("timeValid")) is False:
+        out["date"] = kickoff.astimezone(ZoneInfo("America/New_York")).strftime("%d/%m/%Y")
+    return out
 
 
 def _select_next_match(matches: list[dict], recent_match_hours: int) -> dict | None:
